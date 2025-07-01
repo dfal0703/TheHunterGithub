@@ -1,5 +1,6 @@
 using UnityEngine;
-
+using System.Collections;
+using System.Collections.Generic;
 public class CameraManager : MonoBehaviour
 {
 	InputManager inputManager;
@@ -25,7 +26,7 @@ public class CameraManager : MonoBehaviour
 		//duplicated 때문에 FindObjectOfType 대신 FindAnyObjectByType 사용
 	}
 
-	public void HandleAllCameraMovement()
+	public void HandleAllCameraMovement()//따라가기와 방향돌리기 통합
 	{
 		FollowTarget();
 		RotateCamera();
