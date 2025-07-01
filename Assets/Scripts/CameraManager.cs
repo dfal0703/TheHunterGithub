@@ -14,7 +14,9 @@ public class CameraManager : MonoBehaviour
 	public float cameraPivotSpeed = 0.03f;
 
 	public float lookAngle;		//Camera Looking Up And Down
-	public float pivotAngle;	//Camera Looking left and down
+	public float pivotAngle;    //Camera Looking left and down
+	public float minimumPivotAngle = -35;//상하 회전제한
+	public float maximumPivotAngle = 35;//상하 회전제한
 
 	private void Awake()
 	{
@@ -41,6 +43,7 @@ public class CameraManager : MonoBehaviour
 	{
 		lookAngle = lookAngle + (inputManager.cameraInputX * cameraLookSpeed);
 		pivotAngle=pivotAngle- (inputManager.cameraInputY * cameraPivotSpeed);
+		pivotAngle = Mathf.Clamp(pivotAngle, minimumPivotAngle, maximumPivotAngle);//상하 회전제한
 
 		Vector3 rotation = Vector3.zero;
 		rotation.y = lookAngle;
