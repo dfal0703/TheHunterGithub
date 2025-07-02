@@ -92,6 +92,34 @@
                     "isPartOfComposite": false
                 }
             ]
+        },
+        {
+            "name": "Player Actions",
+            "id": "5efdb9f2-2b19-42d0-884e-45abf9ba42d4",
+            "actions": [
+                {
+                    "name": "B",
+                    "type": "Button",
+                    "id": "bf45e451-6d6b-4c3c-96f6-0841820eac5b",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "2d10e0fa-c98a-43bd-9e1c-0839014ebef8",
+                    "path": "<Keyboard>/shift",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "B",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+            ]
         }
     ],
     "controlSchemes": []
