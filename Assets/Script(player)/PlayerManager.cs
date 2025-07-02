@@ -8,6 +8,7 @@ public class PlayerManager : MonoBehaviour//플레이어 관련 관리
 	CameraManager cameraManager;
 	PlayerLocomotion playerLocomotion;
 
+
 	private void Awake()
 	{
 		inputManager = GetComponent<InputManager>();
@@ -30,4 +31,5 @@ public class PlayerManager : MonoBehaviour//플레이어 관련 관리
 	{
 		cameraManager.HandleAllCameraMovement();
 	}
+
 }
