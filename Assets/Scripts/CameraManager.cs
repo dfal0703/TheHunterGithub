@@ -32,10 +32,8 @@ public class CameraManager : MonoBehaviour
 		targetTransform = FindAnyObjectByType<PlayerManager>().transform;//뭔지 잘 모름..
 		//duplicated 때문에 FindObjectOfType 대신 FindAnyObjectByType 사용
 		cameraTransform = Camera.main.transform;
-
-		defaultPosition = -5.3f;//카메라의 z축 거리. (뒤쪽)
-		cameraTransform.localPosition = new Vector3(0, 0, defaultPosition);
-		cameraPivot.localPosition = new Vector3(0, 1.5f, 0);
+		defaultPosition = cameraTransform.localPosition.z;//카메라의 z축 거리. (뒤쪽)
+		
 
 	}
 
@@ -101,10 +99,6 @@ public class CameraManager : MonoBehaviour
         float distance = Vector3.Distance(cameraPivot.position, hit.point);
         targetPosition = -(distance - cameraCollisionOffSet); //  음수 방향으로 이동
     }
-    else
-    {
-        targetPosition = defaultPosition; // 충돌 없음 >기본 위치 유지
-    }
 
     // 너무 가까이 붙는 것 방지
     if (Mathf.Abs(targetPosition) < minimumCollisionOffSet)
@@ -113,8 +107,7 @@ public class CameraManager : MonoBehaviour
     }
 
     // 카메라 z 위치 보간(?) 이동
-    Vector3 currentLocalPosition = cameraTransform.localPosition;
-    currentLocalPosition.z = Mathf.Lerp(cameraTransform.localPosition.z, targetPosition, 0.2f);
-    cameraTransform.localPosition = currentLocalPosition;
+	cameraVectorPosition.z = Mathf.Lerp(cameraTransform.localPosition.z, targetPosition, 0.2f);
+    cameraTransform.localPosition = cameraVectorPosition;
 	}
 }
