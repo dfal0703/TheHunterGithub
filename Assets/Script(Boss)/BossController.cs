@@ -54,6 +54,7 @@ public class BossController : MonoBehaviour
     {
         if (isDashing)
         {
+            // rb.linearVelocity 는 Unity 2023.1.0 이후 deprecated 됨. rb.velocity로 변경 권장
             rb.linearVelocity = dashDirection * dashSpeed;
         }
         else
@@ -99,8 +100,8 @@ public class BossController : MonoBehaviour
         isDashing = false;
         rb.linearVelocity = Vector3.zero;
 
-        // Run 0.5초 더 유지 후 Idle 모션이 자연스럽기 위해
-        StartCoroutine(DelayToIdle(0.5f));
+        // Run 0.8초(기존 0.5초 + 0.3초) 더 유지 후 Idle 모션이 자연스럽기 위해
+        StartCoroutine(DelayToIdle(0.8f));
     }
 
     IEnumerator DelayToIdle(float delay)
