@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
+
 public class PlayerLocomotion : MonoBehaviour
 {
 	InputManager inputManager;
@@ -30,32 +31,30 @@ public class PlayerLocomotion : MonoBehaviour
 		HandleRotation();
 	}
 
-	private void HandleMovement()//¿òÁ÷ÀÓ Á¶Á¾
+	private void HandleMovement()//ì›€ì§ì„ ì¡°ì¢…
 	{
 		moveDirection = cameraObject.forward * inputManager.verticalInput;//Movement Input
-		moveDirection = moveDirection + cameraObject.right * inputManager.horizontalInput;
+		moveDirection += cameraObject.right * inputManager.horizontalInput;
 		moveDirection.Normalize();
 		moveDirection.y = 0;
 
+		float speed = walkingspeed;
 		if (isSprinting)
 		{
-			moveDirection = moveDirection * sprintingSpeed;//ÁúÁÖ
+			speed = sprintingSpeed; // ì§ˆì£¼ ì†ë„
 		}
-		else
-
-		if (inputManager.moveAmount>=0.5f)
+		else if (inputManager.moveAmount >= 0.5f)
 		{
-			moveDirection = moveDirection * runningSpeed;//¶Ù±â
+			speed = runningSpeed; // ë‹¬ë¦¬ê¸° ì†ë„
 		}
-		else
-		{
-			moveDirection = moveDirection * walkingspeed;//°È±â
-		}
-		
 
-		Vector3 movementVelocity = moveDirection;
-		playerRigidbody.linearVelocity = movementVelocity;//playerRigidbody.Velocity ¹Ì»ç¿ëÀ¸·Î
-														  //>>playerRigidbody.linearVelocity ·Î º¯°æ
+		Vector3 movementVelocity = moveDirection * speed;
+
+		// yì¶• ì†ë„ ìœ ì§€ (ì¤‘ë ¥, ì í”„ ë“± ì˜í–¥ì„ ìœ„í•´)
+		movementVelocity.y = playerRigidbody.linearVelocity.y;
+
+		// ì§ì ‘ linearVelocity ëŒ€ì‹  velocityë¡œ ë³€ê²½í•˜ì—¬ ì•ˆì •ì„± ê°œì„ 
+		playerRigidbody.linearVelocity = movementVelocity;
 	}
 
 	private void HandleRotation()
@@ -63,7 +62,7 @@ public class PlayerLocomotion : MonoBehaviour
 		Vector3 targetDirection = Vector3.zero;
 
 		targetDirection = cameraObject.forward * inputManager.verticalInput;
-		targetDirection = targetDirection + cameraObject.right * inputManager.horizontalInput;
+		targetDirection += cameraObject.right * inputManager.horizontalInput;
 		targetDirection.Normalize();
 		targetDirection.y = 0;
 

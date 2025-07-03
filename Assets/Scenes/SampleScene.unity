@@ -225,8 +225,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   player: {fileID: 1180983446}
-  dashSpeed: 20
-  dashDuration: 0.5
+  dashSpeed: 13
+  dashDuration: 1.2
   isDashing: 0
 --- !u!4 &111421058 stripped
 Transform:
@@ -1074,6 +1074,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ba0be33d8e135534cbf95ea44e5d5ae0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  hp: 5
   isAttacked: 0
 --- !u!54 &1180983455
 Rigidbody:
