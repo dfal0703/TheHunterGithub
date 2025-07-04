@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 86aef8708b58ff64cb7645faa38b13c5
+guid: f2578376f0a10984d9261070f9063d76
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -45,7 +45,7 @@ TextureImporter:
   compressionQuality: 50
   spriteMode: 2
   spriteExtrude: 1
-  spriteMeshType: 0
+  spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
   spritePixelsToUnits: 100
@@ -110,12 +110,12 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: EmptyHP_0
+      name: MaxHP_0
       rect:
         serializedVersion: 2
-        x: 169
-        y: 979
-        width: 554
+        x: 164
+        y: 930
+        width: 553
         height: 19
       alignment: 0
       pivot: {x: 0, y: 0}
@@ -125,8 +125,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 7f6a7ac04379ff7479717cbe9f985eb3
-      internalID: -763796947
+      spriteID: 18864ce43f6a96a4483361af9198a0e1
+      internalID: 691565283
       vertices: []
       indices: 
       edges: []
@@ -135,7 +135,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: aead92ae93970dd4089546a904a1c21a
+    spriteID: a8a6e9310a1d586479f0a42371e70635
     internalID: 0
     vertices: []
     indices: 
@@ -145,7 +145,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      EmptyHP_0: -763796947
+      MaxHP_0: 691565283
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

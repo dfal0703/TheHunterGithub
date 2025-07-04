@@ -67,12 +67,32 @@ public class InputManager : MonoBehaviour// input 시스템 관련 관리.
 		cameraInputX = cameraInput.x;
 
 		moveAmount = Mathf.Clamp01(Mathf.Abs(horizontalInput) + Mathf.Abs(verticalInput));
-		animatorManager.UpdateAnimatorValues(0, moveAmount,playerLocomotion.isSprinting);
+
+		PlayerStamina stamina = GetComponent<PlayerStamina>();
+		bool forceWalk = stamina != null && stamina.isForcedWalk;
+
+		//강제 걷기 상태에서도 입력이 없으면 Idle로 전환되도록
+		float animMoveAmount = forceWalk
+			? (moveAmount > 0f ? 0.3f : 0f)  // 입력이 있을 때만 walk
+			: moveAmount;
+
+		bool sprinting = forceWalk ? false : playerLocomotion.isSprinting;
+
+		animatorManager.UpdateAnimatorValues(0, animMoveAmount, sprinting, forceWalk);
 	}
 
 	private void HandleSprintingInput()
 	{
-		if (b_Input&&moveAmount>0.5f)
+		PlayerStamina stamina = GetComponent<PlayerStamina>();
+
+		// 강제 걷기 중이면 절대 스프린트 불가
+		if (stamina != null && stamina.isForcedWalk)
+		{
+			playerLocomotion.isSprinting = false;
+			return;
+		}
+
+		if (b_Input && moveAmount > 0.5f)
 		{
 			playerLocomotion.isSprinting = true;
 		}
