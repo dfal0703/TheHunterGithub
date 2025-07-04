@@ -13,7 +13,7 @@ public class PlayerLocomotion : MonoBehaviour
 	public bool isSprinting;
 
 	[Header("Movement Speeds")]
-	public float walkingspeed = 1.5f;
+	public float walkingspeed = 0.1f;
 	public float runningSpeed = 5;
 	public float sprintingSpeed = 7;
 	public float rotationSpeed = 15;
@@ -31,29 +31,37 @@ public class PlayerLocomotion : MonoBehaviour
 		HandleRotation();
 	}
 
-	private void HandleMovement()//움직임 조종
+	private void HandleMovement() // 움직임 조종
 	{
-		moveDirection = cameraObject.forward * inputManager.verticalInput;//Movement Input
+		moveDirection = cameraObject.forward * inputManager.verticalInput;
 		moveDirection += cameraObject.right * inputManager.horizontalInput;
 		moveDirection.Normalize();
 		moveDirection.y = 0;
 
-		float speed = walkingspeed;
-		if (isSprinting)
+		float speed = walkingspeed; // 기본 속도는 걷기
+
+		// 강제 걷기 상태 확인
+		PlayerStamina stamina = GetComponent<PlayerStamina>();
+		bool isForcedWalk = stamina != null && stamina.isForcedWalk;
+
+		if (isForcedWalk)
 		{
-			speed = sprintingSpeed; // 질주 속도
+			speed = walkingspeed; // 무조건 걷기 속도로 고정
+		}
+		else if (isSprinting)
+		{
+			speed = sprintingSpeed; // 질주
 		}
 		else if (inputManager.moveAmount >= 0.5f)
 		{
-			speed = runningSpeed; // 달리기 속도
+			speed = runningSpeed; // 달리기
 		}
 
 		Vector3 movementVelocity = moveDirection * speed;
 
-		// y축 속도 유지 (중력, 점프 등 영향을 위해)
+		// y축 속도 유지 (중력 등)
 		movementVelocity.y = playerRigidbody.linearVelocity.y;
 
-		// 직접 linearVelocity 대신 velocity로 변경하여 안정성 개선
 		playerRigidbody.linearVelocity = movementVelocity;
 	}
 

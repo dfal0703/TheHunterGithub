@@ -6,8 +6,8 @@ public class PlayerStamina : MonoBehaviour
     public float maxStamina = 100f;             // 최대 스테미나
     public float currentStamina;                // 현재 스테미나
 
-    public float staminaDrainRate = 20f;        // 초당 스테미나 감소량 (달릴 때)
-    public float staminaRecoveryRate = 10f;     // 초당 스테미나 회복량 (회복 시)
+    public float staminaDrainRate = 10f;        // 초당 스테미나 감소량 (달릴 때)
+    public float staminaRecoveryRate = 6f;     // 초당 스테미나 회복량 (회복 시)
     public float staminaRecoveryDelay = 1.5f;   // 회복 시작까지 대기 시간
 
     private float recoveryTimer = 0f;           // 회복 대기 타이머
@@ -43,7 +43,8 @@ public class PlayerStamina : MonoBehaviour
         if (currentStamina <= 0f && !isForcedWalk)
         {
             isForcedWalk = true;              // 강제 걷기 시작
-            forcedWalkTimer = 5f;             // 4초간 유지
+            forcedWalkTimer = 3f;             // 3초간 유지
+            Debug.Log("탈진 상태. 5초간 걷습니다.");
             playerLocomotion.isSprinting = false; // 스프린트 강제 종료
         }
 
