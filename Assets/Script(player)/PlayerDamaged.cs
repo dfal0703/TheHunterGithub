@@ -23,19 +23,22 @@ public class PlayerDamaged : MonoBehaviour
     public TextMeshProUGUI itemNameText;       // 현재 아이템 이름 표시 UI
 
     public AnimatorManager animatorManager;    // AnimatorManager 참조 (애니메이션 강제 제어용)
+    private PlayerLocomotion playerLocomotion; // 추가
 
     void Start()
     {
         hp = maxHp;
+
+        playerLocomotion = GetComponent<PlayerLocomotion>(); // 할당
+
         if (hpBar != null)
         {
-            hpBar.maxValue = maxHp;    // 슬라이더 최대값 설정
-            hpBar.value = hp;          // 슬라이더 현재값 설정
+            hpBar.maxValue = maxHp;
+            hpBar.value = hp;
         }
-        UpdatePotionUI();              // 포션 UI 초기화
-        UpdateItemNameUI();            // 아이템 이름 UI 초기화
+        UpdatePotionUI();
+        UpdateItemNameUI();
     }
-
     void Update()
     {
         // 피격 상태 감지
@@ -71,27 +74,24 @@ public class PlayerDamaged : MonoBehaviour
 
     void UsePotion()
     {
-        // 포션 사용 조건: 포션 남아있고, 회복 중 아님, HP가 최대치 미만일 때
         if (potionCount > 0 && hp < maxHp && !isHealing)
         {
-            potionCount--;             // 포션 1개 사용
-            UpdatePotionUI();          // UI 업데이트
+            potionCount--;
+            UpdatePotionUI();
 
             Debug.Log($"포션 사용 시작! 남은 포션: {potionCount}");
 
-            // 포션 사용 중 강제 걷기 애니메이션 적용 (수직 이동 1, isForcedWalk = true)
-            if (animatorManager != null)
-                animatorManager.UpdateAnimatorValues(0f, 1f, false, true);
+            // 포션 사용 중 강제 걷기 애니메이션 적용 시,
+            if (animatorManager != null && playerLocomotion != null)
+            {
+                // walkingspeed 값 출력해보거나 애니메이션 파라미터로 사용할 수 있음
+                Debug.Log($"walkingspeed: {playerLocomotion.walkingspeed}");
 
-            StartCoroutine(HealOverTime(healAmount, 3.0f)); // 3초에 걸쳐 회복
-        }
-        else if (isHealing)
-        {
-            Debug.Log("회복 중에는 포션을 사용할 수 없습니다.");
-        }
-        else
-        {
-            Debug.Log("포션을 사용할 수 없습니다.");
+                // 강제 걷기 애니메이션 활성화
+                animatorManager.UpdateAnimatorValues(0f, 1f, false, true);
+            }
+
+            StartCoroutine(HealOverTime(healAmount, 3.0f));
         }
     }
 
@@ -124,7 +124,7 @@ public class PlayerDamaged : MonoBehaviour
     void UpdatePotionUI()
     {
         if (potionText != null)
-            potionText.text = $"x{potionCount}";  // 포션 개수 UI 업데이트
+            potionText.text = $"{potionCount}";  // 포션 개수 UI 업데이트
     }
 
     void UpdateItemNameUI()

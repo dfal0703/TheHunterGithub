@@ -4,82 +4,89 @@ using System.Collections.Generic;
 
 public class PlayerLocomotion : MonoBehaviour
 {
-	InputManager inputManager;
+    InputManager inputManager;
 
-	Vector3 moveDirection;
-	Transform cameraObject;
-	Rigidbody playerRigidbody;
+    Vector3 moveDirection;
+    Transform cameraObject;
+    Rigidbody playerRigidbody;
 
-	public bool isSprinting;
+    public bool isSprinting;
 
-	[Header("Movement Speeds")]
-	public float walkingspeed = 0.5f;
-	public float runningSpeed = 5;
-	public float sprintingSpeed = 7;
-	public float rotationSpeed = 15;
+    [Header("Movement Speeds")]
+    public float walkingspeed = 1.5f;
+    public float runningSpeed = 5;
+    public float sprintingSpeed = 7;
+    public float rotationSpeed = 15;
 
-	private void Awake()
-	{
-		inputManager = GetComponent<InputManager>();
-		playerRigidbody = GetComponent<Rigidbody>();
-		cameraObject = Camera.main.transform;
-	}
+    private PlayerDamaged playerDamaged; // 포션 회복 중 상태 체크용
 
-	public void HandleAllMovement()
-	{
-		HandleMovement();
-		HandleRotation();
-	}
+    private void Awake()
+    {
+        inputManager = GetComponent<InputManager>();
+        playerRigidbody = GetComponent<Rigidbody>();
+        cameraObject = Camera.main.transform;
 
-	private void HandleMovement() // 움직임 조종
-	{
-		moveDirection = cameraObject.forward * inputManager.verticalInput;
-		moveDirection += cameraObject.right * inputManager.horizontalInput;
-		moveDirection.Normalize();
-		moveDirection.y = 0;
+        playerDamaged = GetComponent<PlayerDamaged>(); // 할당
+    }
 
-		float speed = walkingspeed; // 기본 속도는 걷기
+    public void HandleAllMovement()
+    {
+        HandleMovement();
+        HandleRotation();
+    }
 
-		// 강제 걷기 상태 확인
-		PlayerStamina stamina = GetComponent<PlayerStamina>();
-		bool isForcedWalk = stamina != null && stamina.isForcedWalk;
+    private void HandleMovement() // 움직임 조종
+    {
+        moveDirection = cameraObject.forward * inputManager.verticalInput;
+        moveDirection += cameraObject.right * inputManager.horizontalInput;
+        moveDirection.Normalize();
+        moveDirection.y = 0;
 
-		if (isForcedWalk)
-		{
-			speed = walkingspeed; // 무조건 걷기 속도로 고정
-		}
-		else if (isSprinting)
-		{
-			speed = sprintingSpeed; // 질주
-		}
-		else if (inputManager.moveAmount >= 0.5f)
-		{
-			speed = runningSpeed; // 달리기
-		}
+        float speed = walkingspeed; // 기본 속도는 걷기
 
-		Vector3 movementVelocity = moveDirection * speed;
+        // 강제 걷기 상태 확인
+        PlayerStamina stamina = GetComponent<PlayerStamina>();
+        bool isForcedWalk = stamina != null && stamina.isForcedWalk;
 
-		// y축 속도 유지 (중력 등)
-		movementVelocity.y = playerRigidbody.linearVelocity.y;
+        // 포션 회복 중인지 확인
+        bool isHealing = playerDamaged != null && playerDamaged.isHealing;
 
-		playerRigidbody.linearVelocity = movementVelocity;
-	}
+        if (isForcedWalk || isHealing)
+        {
+            speed = walkingspeed; // 무조건 걷기 속도로 고정
+        }
+        else if (isSprinting)
+        {
+            speed = sprintingSpeed; // 질주
+        }
+        else if (inputManager.moveAmount >= 0.5f)
+        {
+            speed = runningSpeed; // 달리기
+        }
 
-	private void HandleRotation()
-	{
-		Vector3 targetDirection = Vector3.zero;
+        Vector3 movementVelocity = moveDirection * speed;
 
-		targetDirection = cameraObject.forward * inputManager.verticalInput;
-		targetDirection += cameraObject.right * inputManager.horizontalInput;
-		targetDirection.Normalize();
-		targetDirection.y = 0;
+        // y축 속도 유지 (중력 등)
+        movementVelocity.y = playerRigidbody.linearVelocity.y; // linearVelocity deprecated, velocity 사용
 
-		if (targetDirection == Vector3.zero)
-			targetDirection = transform.forward;
+        playerRigidbody.linearVelocity = movementVelocity;
+    }
 
-		Quaternion targetRotation = Quaternion.LookRotation(targetDirection);
-		Quaternion playerRotation = Quaternion.Slerp(transform.rotation, targetRotation, rotationSpeed * Time.deltaTime);
+    private void HandleRotation()
+    {
+        Vector3 targetDirection = Vector3.zero;
 
-		transform.rotation = playerRotation;
-	}
+        targetDirection = cameraObject.forward * inputManager.verticalInput;
+        targetDirection += cameraObject.right * inputManager.horizontalInput;
+        targetDirection.Normalize();
+        targetDirection.y = 0;
+
+        if (targetDirection == Vector3.zero)
+            targetDirection = transform.forward;
+
+        Quaternion targetRotation = Quaternion.LookRotation(targetDirection);
+        Quaternion playerRotation = Quaternion.Slerp(transform.rotation, targetRotation, rotationSpeed * Time.deltaTime);
+
+        transform.rotation = playerRotation;
+    }
 }
