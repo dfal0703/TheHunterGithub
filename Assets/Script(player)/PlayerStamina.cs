@@ -20,6 +20,8 @@ public class PlayerStamina : MonoBehaviour
 
     public bool isForcedWalk = false;           // 강제 걷기 상태 여부
 
+    public AnimatorManager animatorManager;     // 애니메이터 매니저 참조
+
     void Start()
     {
         playerLocomotion = GetComponent<PlayerLocomotion>();
@@ -27,7 +29,6 @@ public class PlayerStamina : MonoBehaviour
 
         currentStamina = maxStamina;
 
-        // 슬라이더 설정
         if (staminaBar != null)
         {
             staminaBar.maxValue = maxStamina;
@@ -43,46 +44,52 @@ public class PlayerStamina : MonoBehaviour
         if (currentStamina <= 0f && !isForcedWalk)
         {
             isForcedWalk = true;              // 강제 걷기 시작
-            forcedWalkTimer = 3f;             // 3초간 유지
-            Debug.Log("탈진 상태. 5초간 걷습니다.");
+            forcedWalkTimer = 4f;             // 4초간 유지
+            Debug.Log("탈진 상태. 4초간 걷습니다.");
             playerLocomotion.isSprinting = false; // 스프린트 강제 종료
         }
 
         // 강제 걷기 상태 처리
         if (isForcedWalk)
         {
-            forcedWalkTimer -= Time.deltaTime;   // 시간 감소
+            forcedWalkTimer -= Time.deltaTime;   // 타이머 감소
             if (forcedWalkTimer <= 0f)
-            {
-                isForcedWalk = false;            // 강제 걷기 해제
-            }
+                isForcedWalk = false;             // 강제 걷기 해제
         }
 
-        // 스프린트 중일 때 스테미나 감소
+        // 스프린트 중 스테미나 감소
         if (isSprinting && currentStamina > 0f && !isForcedWalk)
         {
-            currentStamina -= staminaDrainRate * Time.deltaTime; // 초당 감소
-            if (currentStamina < 0f) currentStamina = 0f;
+            currentStamina -= staminaDrainRate * Time.deltaTime;
+            if (currentStamina < 0f)
+                currentStamina = 0f;
 
             recoveryTimer = 0f;                  // 회복 타이머 초기화
         }
         else
         {
-            // 스프린트가 아닌 경우 회복 타이머 증가
+            // 회복 대기 시간 계산
             recoveryTimer += Time.deltaTime;
 
-            // 일정 시간 이후 회복 시작
             if (recoveryTimer >= staminaRecoveryDelay && currentStamina < maxStamina)
             {
                 currentStamina += staminaRecoveryRate * Time.deltaTime;
-                if (currentStamina > maxStamina) currentStamina = maxStamina;
+                if (currentStamina > maxStamina)
+                    currentStamina = maxStamina;
             }
         }
 
         // UI 슬라이더 갱신
         if (staminaBar != null)
-        {
             staminaBar.value = currentStamina;
+
+        // 애니메이션 값 업데이트 (입력값 가져오기 예시)
+        if (animatorManager != null && inputManager != null)
+        {
+            float h = inputManager.GetHorizontalInput();  // 이 함수는 직접 구현 필요
+            float v = inputManager.GetVerticalInput();
+
+            animatorManager.UpdateAnimatorValues(h, v, isSprinting, isForcedWalk);
         }
     }
 }

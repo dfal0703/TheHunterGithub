@@ -13,7 +13,7 @@ public class PlayerLocomotion : MonoBehaviour
 	public bool isSprinting;
 
 	[Header("Movement Speeds")]
-	public float walkingspeed = 0.1f;
+	public float walkingspeed = 0.5f;
 	public float runningSpeed = 5;
 	public float sprintingSpeed = 7;
 	public float rotationSpeed = 15;

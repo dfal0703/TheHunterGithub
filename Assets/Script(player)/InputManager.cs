@@ -2,103 +2,120 @@ using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
 
-public class InputManager : MonoBehaviour// input 시스템 관련 관리.
+public class InputManager : MonoBehaviour // input 시스템 관련 관리.
 {
-	public PlayerControls playerControls;
-	PlayerLocomotion playerLocomotion;
-	AnimatorManager animatorManager;
+    public PlayerControls playerControls;
+    PlayerLocomotion playerLocomotion;
+    AnimatorManager animatorManager;
 
-	public Vector2 movementInput;
-	public Vector2 cameraInput;
+    public Vector2 movementInput;
+    public Vector2 cameraInput;
 
-	public float moveAmount;
+    public float moveAmount;
 
-	public float cameraInputX;//카메라 x축 입력
-	public float cameraInputY;//카메라 y축 입력
+    public float cameraInputX; //카메라 x축 입력
+    public float cameraInputY; //카메라 y축 입력
 
-	public float verticalInput;//카메라 수직회전
-	public float horizontalInput;//카메라 수평회전
+    public float verticalInput;   //카메라 수직회전
+    public float horizontalInput; //카메라 수평회전
 
-	public bool b_Input;//달리기 액션 맵 "B"
+    public bool b_Input;          //달리기 액션 맵 "B"
 
+    private PlayerStamina playerStamina;
+    private PlayerDamaged playerDamaged;
 
-	private void Awake()
-	{
-		animatorManager = GetComponent<AnimatorManager>();//필수로 넣어야됨. 컴포넌트 가져오기
-		playerLocomotion = GetComponent<PlayerLocomotion>();
-	}
+    private void Awake()
+    {
+        animatorManager = GetComponent<AnimatorManager>(); //필수로 넣어야됨. 컴포넌트 가져오기
+        playerLocomotion = GetComponent<PlayerLocomotion>();
+        playerStamina = GetComponent<PlayerStamina>();
+        playerDamaged = GetComponent<PlayerDamaged>();
+    }
 
+    private void OnEnable()
+    {
+        if (playerControls == null)
+        {
+            playerControls = new PlayerControls();
 
-	private void OnEnable()
-	{
-		if (playerControls == null)
-		{
-			playerControls = new PlayerControls();
+            playerControls.PlayerMovement.Movement.performed += i => movementInput = i.ReadValue<Vector2>(); //컴포넌트 화면에 표시
+            playerControls.PlayerMovement.Camera.performed += i => cameraInput = i.ReadValue<Vector2>();
 
-			playerControls.PlayerMovement.Movement.performed += i => movementInput = i.ReadValue<Vector2>(); //컴포넌트 화면에 표시
-			playerControls.PlayerMovement.Camera.performed += i => cameraInput = i.ReadValue<Vector2>();
+            playerControls.PlayerActions.B.performed += i => b_Input = true;  //달리기 실행
+            playerControls.PlayerActions.B.canceled += i => b_Input = false;  //달리기 정지
+        }
 
-			playerControls.PlayerActions.B.performed += i => b_Input = true;//달리기 실행
-			playerControls.PlayerActions.B.canceled += i => b_Input = false;//달리기 정지
-		}
+        playerControls.Enable();
+    }
 
-		playerControls.Enable();//보이게함
-	}
+    private void OnDisable()
+    {
+        playerControls.Disable();
+    }
 
-	private void OnDisable()
-	{
-		playerControls.Disable();
-	}
+    public float GetHorizontalInput()
+    {
+        return horizontalInput;
+    }
 
-	public void HandleAllInputs()
-	{
-		HandleMovementInput();
-		HandleSprintingInput();
-		//HandleJumpingInput
-		//HandleActionInput
-	}
+    public float GetVerticalInput()
+    {
+        return verticalInput;
+    }
 
-	private void HandleMovementInput()
-	{
-		verticalInput = movementInput.y;
-		horizontalInput = movementInput.x;
+    public void HandleAllInputs()
+    {
+        HandleMovementInput();
+        HandleSprintingInput();
+        //HandleJumpingInput
+        //HandleActionInput
+    }
 
-		cameraInputY = cameraInput.y;
-		cameraInputX = cameraInput.x;
+    private void HandleMovementInput()
+    {
+        verticalInput = movementInput.y;
+        horizontalInput = movementInput.x;
 
-		moveAmount = Mathf.Clamp01(Mathf.Abs(horizontalInput) + Mathf.Abs(verticalInput));
+        cameraInputY = cameraInput.y;
+        cameraInputX = cameraInput.x;
 
-		PlayerStamina stamina = GetComponent<PlayerStamina>();
-		bool forceWalk = stamina != null && stamina.isForcedWalk;
+        moveAmount = Mathf.Clamp01(Mathf.Abs(horizontalInput) + Mathf.Abs(verticalInput));
 
-		//강제 걷기 상태에서도 입력이 없으면 Idle로 전환되도록
-		float animMoveAmount = forceWalk
-			? (moveAmount > 0f ? 0.3f : 0f)  // 입력이 있을 때만 walk
-			: moveAmount;
+        // PlayerStamina의 강제 걷기 플래그
+        bool staminaForceWalk = playerStamina != null && playerStamina.isForcedWalk;
 
-		bool sprinting = forceWalk ? false : playerLocomotion.isSprinting;
+        // PlayerDamaged의 회복 중 강제 걷기 플래그
+        bool healingForceWalk = playerDamaged != null && playerDamaged.isHealing;
 
-		animatorManager.UpdateAnimatorValues(0, animMoveAmount, sprinting, forceWalk);
-	}
+        // 둘 중 하나라도 true면 강제 걷기 상태로 간주
+        bool forceWalk = staminaForceWalk || healingForceWalk;
 
-	private void HandleSprintingInput()
-	{
-		PlayerStamina stamina = GetComponent<PlayerStamina>();
+        // 강제 걷기 상태에서 입력 없으면 Idle, 입력 있으면 Walk로 자연스럽게 처리
+        float animMoveAmount = forceWalk
+            ? (moveAmount > 0f ? 0.3f : 0f)  // 걷기(0.3), 없으면 idle(0)
+            : moveAmount;
 
-		// 강제 걷기 중이면 절대 스프린트 불가
-		if (stamina != null && stamina.isForcedWalk)
-		{
-			playerLocomotion.isSprinting = false;
-			return;
-		}
+        bool sprinting = forceWalk ? false : playerLocomotion.isSprinting;
 
-		if (b_Input && moveAmount > 0.5f)
-		{
-			playerLocomotion.isSprinting = true;
-		}
-		else
-		{
-			playerLocomotion.isSprinting = false;
-		}
-	}
+        animatorManager.UpdateAnimatorValues(0, animMoveAmount, sprinting, forceWalk);
+    }
+
+    private void HandleSprintingInput()
+    {
+        // 강제 걷기 중이면 절대 스프린트 불가
+        if (playerStamina != null && playerStamina.isForcedWalk)
+        {
+            playerLocomotion.isSprinting = false;
+            return;
+        }
+
+        if (b_Input && moveAmount > 0.5f)
+        {
+            playerLocomotion.isSprinting = true;
+        }
+        else
+        {
+            playerLocomotion.isSprinting = false;
+        }
+    }
 }

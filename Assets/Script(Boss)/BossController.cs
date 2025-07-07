@@ -54,7 +54,6 @@ public class BossController : MonoBehaviour
     {
         if (isDashing)
         {
-            // rb.linearVelocity 는 Unity 2023.1.0 이후 deprecated 됨. rb.velocity로 변경 권장
             rb.linearVelocity = dashDirection * dashSpeed;
         }
         else
@@ -126,8 +125,8 @@ public class BossController : MonoBehaviour
 
                 if (pd != null)
                 {
-                    pd.isAttacked = true;
-                    Debug.Log("플레이어 피격됨!");
+                    pd.TakeDamage(15); // 15 데미지 직접 적용
+                    Debug.Log("보스 돌진! 플레이어에게 15 데미지를 입혔습니다.");
                 }
                 break;
             }
