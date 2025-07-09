@@ -68,12 +68,21 @@ public class InputManager : MonoBehaviour // input 시스템 관련 관리.
 
     public void HandleAllInputs()
     {
+        // 카메라 입력은 항상 허용
+        cameraInputY = cameraInput.y;
+        cameraInputX = cameraInput.x;
+
         if (animatorManager.IsAttacking)
-            return; // 공격 중에는 모든 입력 무시
+        {
+            // 공격 중에는 이동, 공격만 차단
+            return;
+        }
 
         HandleMovementInput();
         HandleSprintingInput();
         HandleAttackInput();
+        //HandleJumpingInput
+        //HandleActionInput
     }
 
     private void HandleMovementInput()

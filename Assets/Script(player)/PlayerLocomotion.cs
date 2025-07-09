@@ -83,11 +83,13 @@ public class PlayerLocomotion : MonoBehaviour
 
     private void HandleRotation()
     {
-        // 공격 중에는 회전도 막음
-        if (animatorManager != null && animatorManager.IsAttacking)
+        // 공격 중에는 회전 금지 (카메라 회전은 허용)
+        if (GetComponent<AnimatorManager>().IsAttacking)
             return;
 
-        Vector3 targetDirection = cameraObject.forward * inputManager.verticalInput;
+        Vector3 targetDirection = Vector3.zero;
+
+        targetDirection = cameraObject.forward * inputManager.verticalInput;
         targetDirection += cameraObject.right * inputManager.horizontalInput;
         targetDirection.Normalize();
         targetDirection.y = 0;
