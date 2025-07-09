@@ -73,7 +73,7 @@ public class PlayerLocomotion : MonoBehaviour
         Vector3 movementVelocity = moveDirection * speed;
 
         // y축 속도 유지 (중력 등)
-        movementVelocity.y = playerRigidbody.linearVelocity.y; // linearVelocity deprecated, velocity 사용
+        movementVelocity.y = playerRigidbody.linearVelocity.y;
 
         playerRigidbody.linearVelocity = movementVelocity;
     }
@@ -82,6 +82,7 @@ public class PlayerLocomotion : MonoBehaviour
     {
         if (GetComponent<AnimatorManager>().IsAttacking)
             return; // 회전도 제한
+
         Vector3 targetDirection = Vector3.zero;
 
         targetDirection = cameraObject.forward * inputManager.verticalInput;

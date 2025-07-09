@@ -1,6 +1,5 @@
 using UnityEngine;
 using System.Collections;
-using System.Collections.Generic;
 
 public class InputManager : MonoBehaviour // input 시스템 관련 관리.
 {
@@ -69,7 +68,9 @@ public class InputManager : MonoBehaviour // input 시스템 관련 관리.
 
     public void HandleAllInputs()
     {
-       
+        if (animatorManager.IsAttacking)
+            return; // 공격 중에는 모든 입력 무시
+
         HandleMovementInput();
         HandleSprintingInput();
         HandleAttackInput();
@@ -124,6 +125,7 @@ public class InputManager : MonoBehaviour // input 시스템 관련 관리.
             playerLocomotion.isSprinting = false;
         }
     }
+
     private void HandleAttackInput()
     {
         if (attackInput)
