@@ -19,6 +19,7 @@ public class PlayerLocomotion : MonoBehaviour
     public float rotationSpeed = 15;
 
     private PlayerDamaged playerDamaged; // 포션 회복 중 상태 체크용
+    private AnimatorManager animatorManager; // 공격 중 체크용
 
     private void Awake()
     {
@@ -27,6 +28,7 @@ public class PlayerLocomotion : MonoBehaviour
         cameraObject = Camera.main.transform;
 
         playerDamaged = GetComponent<PlayerDamaged>(); // 할당
+        animatorManager = GetComponent<AnimatorManager>();
     }
 
     public void HandleAllMovement()
@@ -37,10 +39,11 @@ public class PlayerLocomotion : MonoBehaviour
 
     private void HandleMovement() // 움직임 조종
     {
-        if (GetComponent<AnimatorManager>().IsAttacking)
+        // 공격 중에는 이동 막음
+        if (animatorManager != null && animatorManager.IsAttacking)
         {
-            playerRigidbody.linearVelocity = Vector3.zero;
-            return; // 공격 중엔 이동 안 함
+            playerRigidbody.linearVelocity = Vector3.zero; // 완전 정지
+            return;
         }
 
         moveDirection = cameraObject.forward * inputManager.verticalInput;
@@ -80,12 +83,11 @@ public class PlayerLocomotion : MonoBehaviour
 
     private void HandleRotation()
     {
-        if (GetComponent<AnimatorManager>().IsAttacking)
-            return; // 회전도 제한
+        // 공격 중에는 회전도 막음
+        if (animatorManager != null && animatorManager.IsAttacking)
+            return;
 
-        Vector3 targetDirection = Vector3.zero;
-
-        targetDirection = cameraObject.forward * inputManager.verticalInput;
+        Vector3 targetDirection = cameraObject.forward * inputManager.verticalInput;
         targetDirection += cameraObject.right * inputManager.horizontalInput;
         targetDirection.Normalize();
         targetDirection.y = 0;

@@ -29,7 +29,7 @@ public class AnimatorManager : MonoBehaviour
         IsAttacking = true;
         animator.SetBool("IsAttacking", true); // 애니메이터에 알림
 
-        animator.speed = 0.5f; // 공격 속도 0.5배 느리게 재생
+        animator.speed = 0.65f; // 공격 속도 0.65배 느리게 재생
 
         animator.CrossFade("Attack", 0.1f, 0); // 베이스 레이어에서 공격 애니메이션 강제 실행
         animator.SetTrigger("AttackTrigger");
@@ -37,23 +37,14 @@ public class AnimatorManager : MonoBehaviour
         // UpperBodyLayer 비활성화 (공격 중 충돌 방지)
         if (upperBodyLayerIndex != -1)
             animator.SetLayerWeight(upperBodyLayerIndex, 0f);
-
-        // 이동 및 회전 제한을 위해 이벤트로 해제
-        StartCoroutine(ResetAttackFlag());
     }
 
-    IEnumerator ResetAttackFlag()
+    // 공격 애니메이션 종료 처리 (StateMachineBehaviour에서 호출됨)
+    public void EndAttack()
     {
-        // 애니메이션 길이에 맞게 속도 반영 (원래 1.2초 * 2배)
-        yield return new WaitForSeconds(1.2f * 2f);
-
-        // 딜레이 추가 (원하는 만큼 조절 가능)
-        yield return new WaitForSeconds(0.6f);
-
         IsAttacking = false;
-        animator.SetBool("IsAttacking", false); // 종료 알림
+        animator.SetBool("IsAttacking", false);
 
-        // UpperBodyLayer 다시 활성화 (공격 끝나면 복원)
         if (upperBodyLayerIndex != -1)
             animator.SetLayerWeight(upperBodyLayerIndex, 1f);
 

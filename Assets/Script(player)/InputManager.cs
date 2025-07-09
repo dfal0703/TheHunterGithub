@@ -74,8 +74,6 @@ public class InputManager : MonoBehaviour // input 시스템 관련 관리.
         HandleMovementInput();
         HandleSprintingInput();
         HandleAttackInput();
-        //HandleJumpingInput
-        //HandleActionInput
     }
 
     private void HandleMovementInput()
@@ -97,7 +95,6 @@ public class InputManager : MonoBehaviour // input 시스템 관련 관리.
         // 둘 중 하나라도 true면 강제 걷기 상태로 간주
         bool forceWalk = staminaForceWalk || healingForceWalk;
 
-        // 강제 걷기 상태에서 입력 없으면 Idle, 입력 있으면 Walk로 자연스럽게 처리
         float animMoveAmount = forceWalk
             ? (moveAmount > 0f ? 0.3f : 0f)  // 걷기(0.3), 없으면 idle(0)
             : moveAmount;
@@ -109,7 +106,6 @@ public class InputManager : MonoBehaviour // input 시스템 관련 관리.
 
     private void HandleSprintingInput()
     {
-        // 강제 걷기 중이면 절대 스프린트 불가
         if (playerStamina != null && playerStamina.isForcedWalk)
         {
             playerLocomotion.isSprinting = false;
@@ -128,9 +124,13 @@ public class InputManager : MonoBehaviour // input 시스템 관련 관리.
 
     private void HandleAttackInput()
     {
-        if (attackInput)
+        if (!attackInput)
+            return;
+
+        attackInput = false;
+
+        if (animatorManager != null && !animatorManager.IsAttacking)
         {
-            attackInput = false; // 입력 한 번만 처리
             animatorManager.PlayAttackAnimation();
         }
     }
