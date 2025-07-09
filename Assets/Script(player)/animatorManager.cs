@@ -12,6 +12,12 @@ public class AnimatorManager : MonoBehaviour
 
     int upperBodyLayerIndex = -1; // UpperBodyLayer 인덱스 저장용
 
+    // 연속 공격 관련 변수
+    private bool attackQueued = false;       // 다음 공격 입력 대기 플래그
+    private float attackBufferTime = 0.5f;   // 공격 애니메이션 끝나기 직전 입력 허용 시간 (조절 가능)
+    private float attackTimer = 0f;           // 공격 애니메이션 재생 시간 추적용 타이머
+    private float attackDuration = 1.4f;      // 공격 애니메이션 전체 길이 (본인 애니메이션 길이에 맞게 조절)
+
     private void Awake()
     {
         animator = GetComponent<Animator>();            // Animator 할당
@@ -22,9 +28,34 @@ public class AnimatorManager : MonoBehaviour
         upperBodyLayerIndex = animator.GetLayerIndex("UpperBodyLayer");
     }
 
+    private void Update()
+    {
+        if (IsAttacking)
+        {
+            attackTimer += Time.deltaTime;
+
+            // 공격 애니메이션 끝나기 직전에 다음 공격 입력이 있으면 연결 공격 실행
+            if (attackQueued && attackTimer >= attackDuration - attackBufferTime)
+            {
+                attackQueued = false;
+                PlayAttackAnimation(); // 다음 공격 실행
+            }
+            else if (attackTimer >= attackDuration)
+            {
+                // 공격 애니메이션 종료 처리
+                EndAttack();
+            }
+        }
+    }
+
     public void PlayAttackAnimation()
     {
-        if (IsAttacking) return; // 중복 방지
+        if (IsAttacking)
+        {
+            // 이미 공격 중이면 다음 공격 입력 큐에 저장
+            attackQueued = true;
+            return;
+        }
 
         IsAttacking = true;
         animator.SetBool("IsAttacking", true); // 애니메이터에 알림
@@ -37,6 +68,9 @@ public class AnimatorManager : MonoBehaviour
         // UpperBodyLayer 비활성화 (공격 중 충돌 방지)
         if (upperBodyLayerIndex != -1)
             animator.SetLayerWeight(upperBodyLayerIndex, 0f);
+
+        attackTimer = 0f;   // 공격 재생 시간 초기화
+        attackQueued = false;  // 큐 초기화
     }
 
     public void OnAttackAnimationStart()
@@ -68,14 +102,18 @@ public class AnimatorManager : MonoBehaviour
             animator.SetLayerWeight(upperBodyLayerIndex, 1f);
 
         animator.speed = 1f; // 애니메이터 속도 원래대로 복원
+
+        attackTimer = 0f;      // 타이머 초기화
+        attackQueued = false;  // 큐 초기화
     }
 
     // 애니메이터 파라미터 업데이트 함수
     // isForcedWalk = true 이면 입력 없어도 걷기 또는 멈추면 Idle 처리
     public void UpdateAnimatorValues(float horizontalMovement, float verticalMovement, bool isSprinting, bool isForcedWalk = false)
     {
-        if (IsAttacking)
-            return; // 공격 중에는 움직임 파라미터 업데이트하지 않음 (애니 꿀렁임 방지)
+        // 공격 중일 때, 애니메이션 재생 후반부(attackDuration - attackBufferTime) 이전에는 움직임 파라미터 업데이트 안함 (이동 제한)
+        if (IsAttacking && attackTimer < attackDuration - attackBufferTime)
+            return; // 공격 중 전반부엔 이동 애니메이션 파라미터 업데이트 안함
 
         float snappedHorizontal;
         float snappedVertical;
