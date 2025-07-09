@@ -16,7 +16,7 @@ public class AnimatorManager : MonoBehaviour
     private bool attackQueued = false;       // 다음 공격 입력 대기 플래그
     private float attackBufferTime = 0.4f;   // 공격 애니메이션 끝나기 직전 입력 허용 시간 (조절 가능)
     private float attackTimer = 0f;           // 공격 애니메이션 재생 시간 추적용 타이머
-    private float attackDuration = 1.4f;      // 공격 애니메이션 전체 길이 (본인 애니메이션 길이에 맞게 조절)
+    private float attackDuration = 1.7f;      // 공격 애니메이션 전체 길이 (본인 애니메이션 길이에 맞게 조절)
 
     private void Awake()
     {
@@ -62,7 +62,7 @@ public class AnimatorManager : MonoBehaviour
 
         animator.speed = 0.65f; // 공격 속도 0.65배 느리게 재생
 
-        animator.CrossFade("Attack", 0.1f, 0); // 베이스 레이어에서 공격 애니메이션 강제 실행
+        animator.CrossFade("Attack", 0.5f, 0); // 베이스 레이어에서 공격 애니메이션 강제 실행
         animator.SetTrigger("AttackTrigger");
 
         // UpperBodyLayer 비활성화 (공격 중 충돌 방지)
