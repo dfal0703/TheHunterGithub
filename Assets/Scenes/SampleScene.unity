@@ -3592,8 +3592,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   maxStamina: 100
   currentStamina: 0
-  staminaDrainRate: 20
-  staminaRecoveryRate: 10
+  staminaDrainRate: 10
+  staminaRecoveryRate: 6
   staminaRecoveryDelay: 1.5
   staminaBar: {fileID: 903224854}
   isForcedWalk: 0
@@ -3682,6 +3682,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 62fd6fa4db63fcf419f5c61548ad4019, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  IsAttacking: 0
+  inputManager: {fileID: 0}
 --- !u!114 &1848434976
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3731,6 +3733,7 @@ MonoBehaviour:
   verticalInput: 0
   horizontalInput: 0
   b_Input: 0
+  attackInput: 0
 --- !u!1 &1876049354
 GameObject:
   m_ObjectHideFlags: 0
@@ -4059,6 +4062,7 @@ MonoBehaviour:
   verticalInput: 0
   horizontalInput: 0
   b_Input: 0
+  attackInput: 0
 --- !u!54 &2045757263
 Rigidbody:
   m_ObjectHideFlags: 0

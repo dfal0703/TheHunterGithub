@@ -40,42 +40,55 @@ public class PlayerStamina : MonoBehaviour
     {
         bool isSprinting = playerLocomotion.isSprinting;
 
-        // 스테미나가 0이 되었고 강제 걷기 상태가 아니라면
-        if (currentStamina <= 0f && !isForcedWalk)
+        // 공격 중일 때 스프린트(스테미나 감소) 강제 중지 
+        if (animatorManager != null && animatorManager.IsAttacking)
         {
-            isForcedWalk = true;              // 강제 걷기 시작
-            forcedWalkTimer = 4f;             // 4초간 유지
-            Debug.Log("탈진 상태. 4초간 걷습니다.");
-            playerLocomotion.isSprinting = false; // 스프린트 강제 종료
-        }
+            // 공격 중이라면 스프린트 끄기
+            if (playerLocomotion.isSprinting)
+                playerLocomotion.isSprinting = false;
 
-        // 강제 걷기 상태 처리
-        if (isForcedWalk)
-        {
-            forcedWalkTimer -= Time.deltaTime;   // 타이머 감소
-            if (forcedWalkTimer <= 0f)
-                isForcedWalk = false;             // 강제 걷기 해제
-        }
-
-        // 스프린트 중 스테미나 감소
-        if (isSprinting && currentStamina > 0f && !isForcedWalk)
-        {
-            currentStamina -= staminaDrainRate * Time.deltaTime;
-            if (currentStamina < 0f)
-                currentStamina = 0f;
-
-            recoveryTimer = 0f;                  // 회복 타이머 초기화
+            // 스테미나 감소와 회복 로직 모두 스킵
+            // (공격 중에는 스테미나가 줄지도, 늘지도 않도록)
         }
         else
         {
-            // 회복 대기 시간 계산
-            recoveryTimer += Time.deltaTime;
-
-            if (recoveryTimer >= staminaRecoveryDelay && currentStamina < maxStamina)
+            // 스테미나가 0이 되었고 강제 걷기 상태가 아니라면
+            if (currentStamina <= 0f && !isForcedWalk)
             {
-                currentStamina += staminaRecoveryRate * Time.deltaTime;
-                if (currentStamina > maxStamina)
-                    currentStamina = maxStamina;
+                isForcedWalk = true;              // 강제 걷기 시작
+                forcedWalkTimer = 4f;             // 4초간 유지
+                Debug.Log("탈진 상태. 4초간 걷습니다.");
+                playerLocomotion.isSprinting = false; // 스프린트 강제 종료
+            }
+
+            // 강제 걷기 상태 처리
+            if (isForcedWalk)
+            {
+                forcedWalkTimer -= Time.deltaTime;   // 타이머 감소
+                if (forcedWalkTimer <= 0f)
+                    isForcedWalk = false;             // 강제 걷기 해제
+            }
+
+            // 스프린트 중 스테미나 감소
+            if (isSprinting && currentStamina > 0f && !isForcedWalk)
+            {
+                currentStamina -= staminaDrainRate * Time.deltaTime;
+                if (currentStamina < 0f)
+                    currentStamina = 0f;
+
+                recoveryTimer = 0f;                  // 회복 타이머 초기화
+            }
+            else
+            {
+                // 회복 대기 시간 계산
+                recoveryTimer += Time.deltaTime;
+
+                if (recoveryTimer >= staminaRecoveryDelay && currentStamina < maxStamina)
+                {
+                    currentStamina += staminaRecoveryRate * Time.deltaTime;
+                    if (currentStamina > maxStamina)
+                        currentStamina = maxStamina;
+                }
             }
         }
 
@@ -86,7 +99,7 @@ public class PlayerStamina : MonoBehaviour
         // 애니메이션 값 업데이트 (입력값 가져오기 예시)
         if (animatorManager != null && inputManager != null)
         {
-            float h = inputManager.GetHorizontalInput();  // 이 함수는 직접 구현 필요
+            float h = inputManager.GetHorizontalInput();
             float v = inputManager.GetVerticalInput();
 
             animatorManager.UpdateAnimatorValues(h, v, isSprinting, isForcedWalk);

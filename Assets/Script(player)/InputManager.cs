@@ -115,6 +115,12 @@ public class InputManager : MonoBehaviour // input 시스템 관련 관리.
 
     private void HandleSprintingInput()
     {
+        if (animatorManager != null && animatorManager.IsAttacking)
+        {
+            playerLocomotion.isSprinting = false;
+            return;
+        }
+
         if (playerStamina != null && playerStamina.isForcedWalk)
         {
             playerLocomotion.isSprinting = false;
