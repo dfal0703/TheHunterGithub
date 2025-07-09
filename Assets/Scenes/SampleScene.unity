@@ -182,9 +182,9 @@ CapsuleCollider:
   m_Enabled: 1
   serializedVersion: 2
   m_Radius: 2
-  m_Height: 6
+  m_Height: 5.852572
   m_Direction: 2
-  m_Center: {x: 0, y: 2, z: 0}
+  m_Center: {x: -0, y: 2, z: -0.07371389}
 --- !u!54 &73797493
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -251,6 +251,42 @@ CapsuleCollider:
   m_Height: 2
   m_Direction: 0
   m_Center: {x: 0, y: 3.2, z: 2.4}
+--- !u!114 &73797498
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 73797488}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf8f944dcd05d624e98ce55f24e619d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  maxHealth: 1000
+--- !u!136 &73797499
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 73797488}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.4
+  m_Height: 3
+  m_Direction: 2
+  m_Center: {x: 0, y: 0.7, z: -4}
 --- !u!1 &203430090
 GameObject:
   m_ObjectHideFlags: 0
@@ -498,6 +534,66 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &323538616 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 973164511757400844, guid: e625906aa3584f2438cf119f0cd401a9, type: 3}
+  m_PrefabInstance: {fileID: 630861320}
+  m_PrefabAsset: {fileID: 0}
+--- !u!54 &323538620
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 323538616}
+  serializedVersion: 4
+  m_Mass: 1
+  m_Drag: 0
+  m_AngularDrag: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 1
+  m_IsKinematic: 1
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
+--- !u!114 &323538621
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 323538616}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 94c0b797e2748614390b932d0f575610, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  attackDamage: 20
+--- !u!114 &323538623
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 323538616}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 902a1a60092b93d49a8992dc154b2dc9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  damage: 20
+  targetTag: Monster
+  isActive: 0
 --- !u!1 &330585543
 GameObject:
   m_ObjectHideFlags: 0
@@ -1177,6 +1273,10 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 7
       objectReference: {fileID: 0}
+    - target: {fileID: 174418, guid: 36c38a65d57de7d4a9a582f9ee857701, type: 3}
+      propertyPath: m_TagString
+      value: Monster
+      objectReference: {fileID: 0}
     - target: {fileID: 176574, guid: 36c38a65d57de7d4a9a582f9ee857701, type: 3}
       propertyPath: m_Layer
       value: 7
@@ -1293,6 +1393,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 174418, guid: 36c38a65d57de7d4a9a582f9ee857701, type: 3}
       insertIndex: -1
       addedObject: {fileID: 73797496}
+    - targetCorrespondingSourceObject: {fileID: 174418, guid: 36c38a65d57de7d4a9a582f9ee857701, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 73797498}
+    - targetCorrespondingSourceObject: {fileID: 174418, guid: 36c38a65d57de7d4a9a582f9ee857701, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 73797499}
   m_SourcePrefab: {fileID: 100100000, guid: 36c38a65d57de7d4a9a582f9ee857701, type: 3}
 --- !u!1 &433037078
 GameObject:
@@ -1611,7 +1717,7 @@ GameObject:
   - component: {fileID: 586853001}
   m_Layer: 7
   m_Name: Monster
-  m_TagString: Untagged
+  m_TagString: Monster
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -1755,7 +1861,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 973164511757400844, guid: e625906aa3584f2438cf119f0cd401a9, type: 3}
       propertyPath: m_Layer
-      value: 6
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 973164511757400844, guid: e625906aa3584f2438cf119f0cd401a9, type: 3}
+      propertyPath: m_TagString
+      value: Weapon
       objectReference: {fileID: 0}
     - target: {fileID: 982434874093031353, guid: e625906aa3584f2438cf119f0cd401a9, type: 3}
       propertyPath: m_Layer
@@ -1981,6 +2091,26 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 6
       objectReference: {fileID: 0}
+    - target: {fileID: 8203712213476596122, guid: e625906aa3584f2438cf119f0cd401a9, type: 3}
+      propertyPath: m_Size.y
+      value: 1.138971
+      objectReference: {fileID: 0}
+    - target: {fileID: 8203712213476596122, guid: e625906aa3584f2438cf119f0cd401a9, type: 3}
+      propertyPath: m_Center.x
+      value: -0.0001648062
+      objectReference: {fileID: 0}
+    - target: {fileID: 8203712213476596122, guid: e625906aa3584f2438cf119f0cd401a9, type: 3}
+      propertyPath: m_Center.y
+      value: 1.015179
+      objectReference: {fileID: 0}
+    - target: {fileID: 8203712213476596122, guid: e625906aa3584f2438cf119f0cd401a9, type: 3}
+      propertyPath: m_Center.z
+      value: 0.000000007102627
+      objectReference: {fileID: 0}
+    - target: {fileID: 8203712213476596122, guid: e625906aa3584f2438cf119f0cd401a9, type: 3}
+      propertyPath: m_IsTrigger
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 8285244963450744409, guid: e625906aa3584f2438cf119f0cd401a9, type: 3}
       propertyPath: m_Layer
       value: 6
@@ -2037,6 +2167,18 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 3722035622965246762, guid: e625906aa3584f2438cf119f0cd401a9, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1848434971}
+    - targetCorrespondingSourceObject: {fileID: 3722035622965246762, guid: e625906aa3584f2438cf119f0cd401a9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1848434980}
+    - targetCorrespondingSourceObject: {fileID: 973164511757400844, guid: e625906aa3584f2438cf119f0cd401a9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 323538621}
+    - targetCorrespondingSourceObject: {fileID: 973164511757400844, guid: e625906aa3584f2438cf119f0cd401a9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 323538620}
+    - targetCorrespondingSourceObject: {fileID: 973164511757400844, guid: e625906aa3584f2438cf119f0cd401a9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 323538623}
   m_SourcePrefab: {fileID: 100100000, guid: e625906aa3584f2438cf119f0cd401a9, type: 3}
 --- !u!1 &659519479
 GameObject:
@@ -3734,6 +3876,19 @@ MonoBehaviour:
   horizontalInput: 0
   b_Input: 0
   attackInput: 0
+--- !u!114 &1848434980
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1848434969}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71c784f486e1763488655ce250739648, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  weaponHitbox: {fileID: 323538623}
 --- !u!1 &1876049354
 GameObject:
   m_ObjectHideFlags: 0
