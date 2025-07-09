@@ -14,7 +14,7 @@ public class AnimatorManager : MonoBehaviour
 
     // 연속 공격 관련 변수
     private bool attackQueued = false;       // 다음 공격 입력 대기 플래그
-    private float attackBufferTime = 0.5f;   // 공격 애니메이션 끝나기 직전 입력 허용 시간 (조절 가능)
+    private float attackBufferTime = 0.4f;   // 공격 애니메이션 끝나기 직전 입력 허용 시간 (조절 가능)
     private float attackTimer = 0f;           // 공격 애니메이션 재생 시간 추적용 타이머
     private float attackDuration = 1.4f;      // 공격 애니메이션 전체 길이 (본인 애니메이션 길이에 맞게 조절)
 
@@ -78,7 +78,7 @@ public class AnimatorManager : MonoBehaviour
         PlayerSwordAttack sword = GetComponentInChildren<PlayerSwordAttack>();
         if (sword != null)
         {
-            sword.StartAttack(); // 실제 충돌 활성화
+            sword.StartAttack(); // 실제 충돌 활성화(공격)
         }
     }
 
@@ -88,7 +88,7 @@ public class AnimatorManager : MonoBehaviour
         PlayerSwordAttack sword = GetComponentInChildren<PlayerSwordAttack>();
         if (sword != null)
         {
-            sword.EndAttack(); // 충돌 종료
+            sword.EndAttack(); // 충돌 종료(공격)
         }
     }
 
@@ -111,9 +111,9 @@ public class AnimatorManager : MonoBehaviour
     // isForcedWalk = true 이면 입력 없어도 걷기 또는 멈추면 Idle 처리
     public void UpdateAnimatorValues(float horizontalMovement, float verticalMovement, bool isSprinting, bool isForcedWalk = false)
     {
-        // 공격 중일 때, 애니메이션 재생 후반부(attackDuration - attackBufferTime) 이전에는 움직임 파라미터 업데이트 안함 (이동 제한)
-        if (IsAttacking && attackTimer < attackDuration - attackBufferTime)
-            return; // 공격 중 전반부엔 이동 애니메이션 파라미터 업데이트 안함
+        // 공격 중에는 애니메이터 파라미터 갱신 금지 (움직임 애니메이션 강제 차단)
+        if (IsAttacking)
+            return;
 
         float snappedHorizontal;
         float snappedVertical;
