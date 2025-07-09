@@ -39,12 +39,13 @@ public class PlayerLocomotion : MonoBehaviour
 
     private void HandleMovement() // 움직임 조종
     {
-        // 공격 중에는 이동 막음
-        if (animatorManager != null && animatorManager.IsAttacking)
+        if (GetComponent<AnimatorManager>().IsAttacking)
         {
-            playerRigidbody.linearVelocity = Vector3.zero; // 완전 정지
+            // Root Motion으로 대체되므로 Rigidbody 이동 제거
+            playerRigidbody.linearVelocity = Vector3.zero;
             return;
         }
+      
 
         moveDirection = cameraObject.forward * inputManager.verticalInput;
         moveDirection += cameraObject.right * inputManager.horizontalInput;

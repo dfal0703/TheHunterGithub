@@ -165,4 +165,14 @@ public class AnimatorManager : MonoBehaviour
         animator.SetFloat(horizontal, snappedHorizontal, 0.1f, Time.deltaTime);
         animator.SetFloat(vertical, snappedVertical, 0.1f, Time.deltaTime);
     }
+
+    void OnAnimatorMove()
+    {
+        if (IsAttacking)
+        {
+            Vector3 deltaPosition = animator.deltaPosition;
+            deltaPosition.y = 0; // 수직 이동 제거 (중력 따로 처리)
+            transform.position += deltaPosition;
+        }
+    }
 }
