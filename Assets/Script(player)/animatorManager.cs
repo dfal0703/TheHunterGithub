@@ -39,6 +39,25 @@ public class AnimatorManager : MonoBehaviour
             animator.SetLayerWeight(upperBodyLayerIndex, 0f);
     }
 
+    public void OnAttackAnimationStart()
+    {
+        PlayerSwordAttack sword = GetComponentInChildren<PlayerSwordAttack>();
+        if (sword != null)
+        {
+            sword.StartAttack(); // 실제 충돌 활성화
+        }
+    }
+
+    // 애니메이션 이벤트용 종료 함수
+    public void OnAttackAnimationEnd()
+    {
+        PlayerSwordAttack sword = GetComponentInChildren<PlayerSwordAttack>();
+        if (sword != null)
+        {
+            sword.EndAttack(); // 충돌 종료
+        }
+    }
+
     // 공격 애니메이션 종료 처리 (StateMachineBehaviour에서 호출됨)
     public void EndAttack()
     {
