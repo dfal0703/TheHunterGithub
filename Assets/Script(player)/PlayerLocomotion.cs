@@ -37,6 +37,12 @@ public class PlayerLocomotion : MonoBehaviour
 
     private void HandleMovement() // 움직임 조종
     {
+        if (GetComponent<AnimatorManager>().IsAttacking)
+        {
+            playerRigidbody.linearVelocity = Vector3.zero;
+            return; // 공격 중엔 이동 안 함
+        }
+
         moveDirection = cameraObject.forward * inputManager.verticalInput;
         moveDirection += cameraObject.right * inputManager.horizontalInput;
         moveDirection.Normalize();
@@ -74,6 +80,8 @@ public class PlayerLocomotion : MonoBehaviour
 
     private void HandleRotation()
     {
+        if (GetComponent<AnimatorManager>().IsAttacking)
+            return; // 회전도 제한
         Vector3 targetDirection = Vector3.zero;
 
         targetDirection = cameraObject.forward * inputManager.verticalInput;

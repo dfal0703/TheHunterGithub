@@ -20,6 +20,7 @@ public class InputManager : MonoBehaviour // input 시스템 관련 관리.
     public float horizontalInput; //카메라 수평회전
 
     public bool b_Input;          //달리기 액션 맵 "B"
+    public bool attackInput;
 
     private PlayerStamina playerStamina;
     private PlayerDamaged playerDamaged;
@@ -43,6 +44,9 @@ public class InputManager : MonoBehaviour // input 시스템 관련 관리.
 
             playerControls.PlayerActions.B.performed += i => b_Input = true;  //달리기 실행
             playerControls.PlayerActions.B.canceled += i => b_Input = false;  //달리기 정지
+
+            // 추가: 좌클릭 입력 (마우스 좌클릭 또는 조작키 매핑)
+            playerControls.PlayerActions.Attack.performed += i => attackInput = true;
         }
 
         playerControls.Enable();
@@ -65,8 +69,10 @@ public class InputManager : MonoBehaviour // input 시스템 관련 관리.
 
     public void HandleAllInputs()
     {
+       
         HandleMovementInput();
         HandleSprintingInput();
+        HandleAttackInput();
         //HandleJumpingInput
         //HandleActionInput
     }
@@ -116,6 +122,14 @@ public class InputManager : MonoBehaviour // input 시스템 관련 관리.
         else
         {
             playerLocomotion.isSprinting = false;
+        }
+    }
+    private void HandleAttackInput()
+    {
+        if (attackInput)
+        {
+            attackInput = false; // 입력 한 번만 처리
+            animatorManager.PlayAttackAnimation();
         }
     }
 }
