@@ -12,11 +12,14 @@ public class AnimatorManager : MonoBehaviour
 
     int upperBodyLayerIndex = -1; // UpperBodyLayer 인덱스 저장용
 
-    // 연속 공격 관련 변수
-    private bool attackQueued = false;       // 다음 공격 입력 대기 플래그
-    private float attackBufferTime = 0.3f;   // 공격 애니메이션 끝나기 직전 입력 허용 시간 (조절 가능)
+    // 공격 관련 변수
     private float attackTimer = 0f;           // 공격 애니메이션 재생 시간 추적용 타이머
     private float attackDuration = 1.7f;      // 공격 애니메이션 전체 길이 (본인 애니메이션 길이에 맞게 조절)
+
+    private float attackCooldown = 1.0f;      // 공격 후 딜레이 시간 (움직임 제한 유지)
+    private float cooldownTimer = 0f;         // 딜레이 타이머
+
+    private bool isInCooldown = false;        // 딜레이 상태 플래그
 
     private void Awake()
     {
@@ -34,33 +37,38 @@ public class AnimatorManager : MonoBehaviour
         {
             attackTimer += Time.deltaTime;
 
-            // 공격 애니메이션 끝나기 직전에 다음 공격 입력이 있으면 연결 공격 실행
-            if (attackQueued && attackTimer >= attackDuration - attackBufferTime)
+            // 공격 애니메이션 재생 완료 시
+            if (attackTimer >= attackDuration)
             {
-                attackQueued = false;
-                PlayAttackAnimation(); // 다음 공격 실행
-            }
-            else if (attackTimer >= attackDuration)
-            {
-                // 공격 애니메이션 종료 처리
+                // 공격 상태 종료, 딜레이 상태 시작
                 EndAttack();
+                isInCooldown = true;
+                cooldownTimer = 0f;
+            }
+        }
+        else if (isInCooldown)
+        {
+            cooldownTimer += Time.deltaTime;
+
+            // 딜레이 시간 경과 시 딜레이 상태 해제
+            if (cooldownTimer >= attackCooldown)
+            {
+                isInCooldown = false;
+                cooldownTimer = 0f;
             }
         }
     }
 
     public void PlayAttackAnimation()
     {
-        if (IsAttacking)
+        if (IsAttacking || isInCooldown)
         {
-            // 이미 공격 중이면 다음 공격 입력 큐에 저장
-            attackQueued = true;
+            // 이미 공격 중이거나 딜레이 중이면 공격 입력 무시
             return;
         }
 
         IsAttacking = true;
         animator.SetBool("IsAttacking", true); // 애니메이터에 알림
-
-        animator.speed = 0.65f; // 공격 속도 0.65배 느리게 재생
 
         animator.CrossFade("Attack", 0.5f, 0); // 베이스 레이어에서 공격 애니메이션 강제 실행
         animator.SetTrigger("AttackTrigger");
@@ -70,7 +78,6 @@ public class AnimatorManager : MonoBehaviour
             animator.SetLayerWeight(upperBodyLayerIndex, 0f);
 
         attackTimer = 0f;   // 공격 재생 시간 초기화
-        attackQueued = false;  // 큐 초기화
     }
 
     public void OnAttackAnimationStart()
@@ -101,18 +108,17 @@ public class AnimatorManager : MonoBehaviour
         if (upperBodyLayerIndex != -1)
             animator.SetLayerWeight(upperBodyLayerIndex, 1f);
 
-        animator.speed = 1f; // 애니메이터 속도 원래대로 복원
+        animator.speed = 1f; // 애니메이터 속도 원래대로 복원 (필요 없지만 안전하게 유지)
 
         attackTimer = 0f;      // 타이머 초기화
-        attackQueued = false;  // 큐 초기화
     }
 
     // 애니메이터 파라미터 업데이트 함수
     // isForcedWalk = true 이면 입력 없어도 걷기 또는 멈추면 Idle 처리
     public void UpdateAnimatorValues(float horizontalMovement, float verticalMovement, bool isSprinting, bool isForcedWalk = false)
     {
-        // 공격 중에는 애니메이터 파라미터 갱신 금지 (움직임 애니메이션 강제 차단)
-        if (IsAttacking)
+        // 공격 중이거나 딜레이 중이면 애니메이터 파라미터 갱신 금지 (움직임 애니메이션 강제 차단)
+        if (IsAttacking || isInCooldown)
             return;
 
         float snappedHorizontal;
@@ -168,6 +174,7 @@ public class AnimatorManager : MonoBehaviour
 
     void OnAnimatorMove()
     {
+        // 공격 중에만 루트 모션으로 이동 처리
         if (!IsAttacking)
             return;
 
@@ -178,5 +185,10 @@ public class AnimatorManager : MonoBehaviour
         Vector3 deltaPosition = animator.deltaPosition;
         deltaPosition.y = 0; // 수직 제거
         transform.position += deltaPosition;
+    }
+
+    public bool IsInCooldown()
+    {
+        return isInCooldown;
     }
 }

@@ -37,19 +37,17 @@ public class PlayerLocomotion : MonoBehaviour
         HandleRotation();
     }
 
-    private void HandleMovement() // 움직임 조종
+    private void HandleMovement()
     {
-        if (animatorManager.IsAttacking)
+        // 공격 중이거나 딜레이 중이면 Root Motion 상태이므로 이동 막기
+        if (animatorManager.IsAttacking || animatorManager.IsInCooldown())
         {
-            isSprinting = false; // 공격 중이면 스프린트 무시
-        }
-        if (GetComponent<AnimatorManager>().IsAttacking)
-        {
-            // Root Motion으로 대체되므로 Rigidbody 이동 제거
+            isSprinting = false;
+
+            // Rigidbody 강제 정지 (미끄러짐 방지)
             playerRigidbody.linearVelocity = Vector3.zero;
             return;
         }
-      
 
         moveDirection = cameraObject.forward * inputManager.verticalInput;
         moveDirection += cameraObject.right * inputManager.horizontalInput;
@@ -88,8 +86,10 @@ public class PlayerLocomotion : MonoBehaviour
 
     private void HandleRotation()
     {
-        // 공격 중에는 회전 금지 (카메라 회전은 허용)
-        if (GetComponent<AnimatorManager>().IsAttacking)
+        var animatorManager = GetComponent<AnimatorManager>();
+
+        // 공격 중 또는 딜레이 중에는 회전 금지
+        if (animatorManager.IsAttacking || animatorManager.IsInCooldown())
             return;
 
         Vector3 targetDirection = Vector3.zero;

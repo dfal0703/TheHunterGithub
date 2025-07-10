@@ -32,7 +32,7 @@ public class BossAi : MonoBehaviour
 	{
 		//check for sight and attack range
 		playerInSightRange = Physics.CheckSphere(transform.position, sightRange, whatIsPlayer);
-		playerInAttackRange =Physics.CheckSphere(transform.position, attackRange, whatIsPlayer);
+		playerInAttackRange = Physics.CheckSphere(transform.position, attackRange, whatIsPlayer);
 
 		if (!playerInSightRange && !playerInAttackRange) Patroling();
 		if (playerInSightRange && !playerInAttackRange) ChasePlayer();
@@ -42,6 +42,16 @@ public class BossAi : MonoBehaviour
 	private void Patroling()
 	{
 		if (!walkPointSet) SearchWalkPoint();
+
+		if (walkPointSet)
+			agent.SetDestination(walkPoint);
+
+		Vector3 distanceToWalkPoint = transform.position - walkPoint;
+
+		//walkpoint reached
+		if (distanceToWalkPoint.magnitude < 1f)
+			walkPointSet = false;
+
 	}
 
 	private void SearchWalkPoint()
@@ -52,15 +62,37 @@ public class BossAi : MonoBehaviour
 
 		walkPoint = new Vector3(transform.position.x + randomX, transform.position.y,
 			transform.position.z + randomZ);
+
+		if (Physics.Raycast(walkPoint, -transform.up, 2f, whatIsGround))
+			walkPointSet = true;
 	}
 
 	private void ChasePlayer()
 	{
+		agent.SetDestination(player.position);
 
+		transform.LookAt(player);
+
+		if (!alreadyAttacked)
+		{
+			///Attack code here
+			Debug.Log("공격 실행");
+			///
+
+			alreadyAttacked = true;
+			Invoke(nameof(ResetAttack), timeBetweenAttacks);
+		}
+	}
+
+	private void ResetAttack()
+	{
+		alreadyAttacked = false;
 	}
 
 	private void AttackPlayer()
 	{
+		agent.SetDestination(transform.position);
 
+		transform.LookAt(player);
 	}
 }
