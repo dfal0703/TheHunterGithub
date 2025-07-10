@@ -14,7 +14,7 @@ public class AnimatorManager : MonoBehaviour
 
     // 연속 공격 관련 변수
     private bool attackQueued = false;       // 다음 공격 입력 대기 플래그
-    private float attackBufferTime = 0.4f;   // 공격 애니메이션 끝나기 직전 입력 허용 시간 (조절 가능)
+    private float attackBufferTime = 0.3f;   // 공격 애니메이션 끝나기 직전 입력 허용 시간 (조절 가능)
     private float attackTimer = 0f;           // 공격 애니메이션 재생 시간 추적용 타이머
     private float attackDuration = 1.7f;      // 공격 애니메이션 전체 길이 (본인 애니메이션 길이에 맞게 조절)
 
@@ -168,11 +168,15 @@ public class AnimatorManager : MonoBehaviour
 
     void OnAnimatorMove()
     {
-        if (IsAttacking)
-        {
-            Vector3 deltaPosition = animator.deltaPosition;
-            deltaPosition.y = 0; // 수직 이동 제거 (중력 따로 처리)
-            transform.position += deltaPosition;
-        }
+        if (!IsAttacking)
+            return;
+
+        AnimatorStateInfo currentState = animator.GetCurrentAnimatorStateInfo(0);
+        if (animator.IsInTransition(0))
+            return; // 트랜지션 중이면 이동하지 않음
+
+        Vector3 deltaPosition = animator.deltaPosition;
+        deltaPosition.y = 0; // 수직 제거
+        transform.position += deltaPosition;
     }
 }

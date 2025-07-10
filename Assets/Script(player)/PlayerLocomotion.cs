@@ -39,6 +39,10 @@ public class PlayerLocomotion : MonoBehaviour
 
     private void HandleMovement() // 움직임 조종
     {
+        if (animatorManager.IsAttacking)
+        {
+            isSprinting = false; // 공격 중이면 스프린트 무시
+        }
         if (GetComponent<AnimatorManager>().IsAttacking)
         {
             // Root Motion으로 대체되므로 Rigidbody 이동 제거
