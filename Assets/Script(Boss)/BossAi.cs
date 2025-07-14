@@ -4,8 +4,7 @@ using UnityEngine.AI;
 public class BossAi : MonoBehaviour
 {
 	public NavMeshAgent agent;
-
-	public Transform player; // HumanM_Dummy_Model이 될 예정
+	public Transform player;
 
 	public LayerMask whatIsGround, whatIsPlayer;
 
@@ -24,7 +23,6 @@ public class BossAi : MonoBehaviour
 
 	private void Awake()
 	{
-		// Player 오브젝트 하위의 HumanM_Dummy_Model을 찾아 지정
 		GameObject root = GameObject.Find("Player");
 		if (root != null)
 		{
@@ -51,6 +49,15 @@ public class BossAi : MonoBehaviour
 		playerInSightRange = Physics.CheckSphere(transform.position, sightRange, whatIsPlayer);
 		playerInAttackRange = Physics.CheckSphere(transform.position, attackRange, whatIsPlayer);
 
+		// 항상 플레이어 쪽을 바라보게 함
+		if (player != null && (playerInSightRange || playerInAttackRange))
+		{
+			Vector3 lookDirection = (player.position - transform.position).normalized;
+			lookDirection.y = 0; // 수직 회전 제거
+			if (lookDirection != Vector3.zero)
+				transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(lookDirection), Time.deltaTime * 5f);
+		}
+
 		if (!playerInSightRange && !playerInAttackRange) Patroling();
 		if (playerInSightRange && !playerInAttackRange) ChasePlayer();
 		if (playerInAttackRange && playerInSightRange) AttackPlayer();
@@ -64,7 +71,6 @@ public class BossAi : MonoBehaviour
 			agent.SetDestination(walkPoint);
 
 		Vector3 distanceToWalkPoint = transform.position - walkPoint;
-
 		if (distanceToWalkPoint.magnitude < 1f)
 			walkPointSet = false;
 	}
@@ -76,7 +82,7 @@ public class BossAi : MonoBehaviour
 
 		walkPoint = new Vector3(transform.position.x + randomX, transform.position.y,
 			transform.position.z + randomZ);
-		Debug.Log(walkPoint);
+
 		if (Physics.Raycast(walkPoint, -transform.up, 2f, whatIsGround))
 			walkPointSet = true;
 	}
@@ -86,15 +92,13 @@ public class BossAi : MonoBehaviour
 		if (player == null) return;
 
 		agent.SetDestination(player.position);
-		transform.LookAt(player);
 	}
 
 	private void AttackPlayer()
 	{
 		if (player == null || alreadyAttacked) return;
 
-		agent.SetDestination(transform.position);
-		transform.LookAt(player);
+		agent.SetDestination(transform.position); // 멈춤
 
 		/// Attack code here
 		Debug.Log("공격 실행");
