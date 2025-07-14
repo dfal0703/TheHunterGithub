@@ -16,7 +16,7 @@ public class AnimatorManager : MonoBehaviour
     private float attackTimer = 0f;           // 공격 애니메이션 재생 시간 추적용 타이머
     private float attackDuration = 1.7f;      // 공격 애니메이션 전체 길이 (본인 애니메이션 길이에 맞게 조절)
 
-    private float attackCooldown = 1.0f;      // 공격 후 딜레이 시간 (움직임 제한 유지)
+    private float attackCooldown = 1.4f;      // 공격 후 딜레이 시간 (움직임 제한 유지)
     private float cooldownTimer = 0f;         // 딜레이 타이머
 
     private bool isInCooldown = false;        // 딜레이 상태 플래그
