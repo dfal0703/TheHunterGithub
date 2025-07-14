@@ -13,13 +13,9 @@ public class AnimatorManager : MonoBehaviour
     int upperBodyLayerIndex = -1; // UpperBodyLayer 인덱스 저장용
 
     // 공격 관련 변수
-    private float attackTimer = 0f;           // 공격 애니메이션 재생 시간 추적용 타이머
-    private float attackDuration = 1.7f;      // 공격 애니메이션 전체 길이 (본인 애니메이션 길이에 맞게 조절)
-
-    private float attackCooldown = 1.4f;      // 공격 후 딜레이 시간 (움직임 제한 유지)
-    private float cooldownTimer = 0f;         // 딜레이 타이머
-
-    private bool isInCooldown = false;        // 딜레이 상태 플래그
+    private float attackCooldown = 1f;      // 공격 후 딜레이 시간 (움직임 제한 유지)
+    private float cooldownTimer = 0f;       // 딜레이 타이머
+    private bool isInCooldown = false;      // 딜레이 상태 플래그
 
     private void Awake()
     {
@@ -33,20 +29,7 @@ public class AnimatorManager : MonoBehaviour
 
     private void Update()
     {
-        if (IsAttacking)
-        {
-            attackTimer += Time.deltaTime;
-
-            // 공격 애니메이션 재생 완료 시
-            if (attackTimer >= attackDuration)
-            {
-                // 공격 상태 종료, 딜레이 상태 시작
-                EndAttack();
-                isInCooldown = true;
-                cooldownTimer = 0f;
-            }
-        }
-        else if (isInCooldown)
+        if (isInCooldown)
         {
             cooldownTimer += Time.deltaTime;
 
@@ -55,6 +38,11 @@ public class AnimatorManager : MonoBehaviour
             {
                 isInCooldown = false;
                 cooldownTimer = 0f;
+
+                // 애니메이션 재생 재개
+                animator.speed = 1f;
+
+                Debug.Log("딜레이 종료: 애니메이션 재생 재개");
             }
         }
     }
@@ -76,8 +64,6 @@ public class AnimatorManager : MonoBehaviour
         // UpperBodyLayer 비활성화 (공격 중 충돌 방지)
         if (upperBodyLayerIndex != -1)
             animator.SetLayerWeight(upperBodyLayerIndex, 0f);
-
-        attackTimer = 0f;   // 공격 재생 시간 초기화
     }
 
     public void OnAttackAnimationStart()
@@ -97,9 +83,20 @@ public class AnimatorManager : MonoBehaviour
         {
             sword.EndAttack(); // 충돌 종료(공격)
         }
+
+        // 공격 종료 및 딜레이 시작
+        EndAttack();
+
+        isInCooldown = true;
+        cooldownTimer = 0f;
+
+        // 현재 프레임에서 애니메이션 정지
+        animator.speed = 0f;
+
+        Debug.Log("공격 애니메이션 종료: 현재 프레임 정지, 딜레이 시작");
     }
 
-    // 공격 애니메이션 종료 처리 (StateMachineBehaviour에서 호출됨)
+    // 공격 애니메이션 종료 처리 (StateMachineBehaviour 또는 이벤트에서 호출됨)
     public void EndAttack()
     {
         IsAttacking = false;
@@ -108,9 +105,7 @@ public class AnimatorManager : MonoBehaviour
         if (upperBodyLayerIndex != -1)
             animator.SetLayerWeight(upperBodyLayerIndex, 1f);
 
-        animator.speed = 1f; // 애니메이터 속도 원래대로 복원 (필요 없지만 안전하게 유지)
-
-        attackTimer = 0f;      // 타이머 초기화
+        // animator.speed = 0은 OnAttackAnimationEnd에서 처리함
     }
 
     // 애니메이터 파라미터 업데이트 함수
@@ -124,7 +119,7 @@ public class AnimatorManager : MonoBehaviour
         float snappedHorizontal;
         float snappedVertical;
 
-        #region Snapped Horizontal
+        // Snapped Horizontal
         if (horizontalMovement > 0 && horizontalMovement < 0.55f)
             snappedHorizontal = 0.5f;
         else if (horizontalMovement > 0.55f)
@@ -135,9 +130,8 @@ public class AnimatorManager : MonoBehaviour
             snappedHorizontal = -1;
         else
             snappedHorizontal = 0;
-        #endregion
 
-        #region Snapped Vertical
+        // Snapped Vertical
         if (verticalMovement > 0 && verticalMovement < 0.55f)
             snappedVertical = 0.5f;
         else if (verticalMovement > 0.55f)
@@ -148,7 +142,6 @@ public class AnimatorManager : MonoBehaviour
             snappedVertical = -1;
         else
             snappedVertical = 0;
-        #endregion
 
         if (isSprinting)
         {

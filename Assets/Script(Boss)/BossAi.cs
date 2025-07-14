@@ -1,115 +1,100 @@
 using UnityEngine;
 using UnityEngine.AI;
+using System.Collections;
 
 public class BossAi : MonoBehaviour
 {
-	public NavMeshAgent agent;
 	public Transform player;
+	private BossDash bossDash;
 
-	public LayerMask whatIsGround, whatIsPlayer;
+	public float rotationDuration = 0.5f;       // 회전 시간
+	public float waitBeforeRotate = 4f;         // 첫 대기 시간
+	public float waitAfterRotate = 0.1f;          // 회전 후 대기 시간
+	public float waitAfterDash = 3f;            // 돌진 후 대기 시간
 
-	// Patroling
-	public Vector3 walkPoint;
-	bool walkPointSet;
-	public float walkPointRange;
-
-	// Attacking
-	public float timeBetweenAttacks = 5f;
-	bool alreadyAttacked;
-
-	// States
-	public float sightRange, attackRange;
-	public bool playerInSightRange, playerInAttackRange;
+	private bool isAttacking = false;
 
 	private void Awake()
 	{
+		// 플레이어 설정
 		GameObject root = GameObject.Find("Player");
 		if (root != null)
 		{
 			Transform dummy = root.transform.Find("HumanM_Dummy_Red - Greatsword");
 			if (dummy != null)
-			{
 				player = dummy;
-			}
-			else
-			{
-				Debug.LogError("HumanM_Dummy_Red - Greatsword 찾을 수 없습니다.");
-			}
 		}
+
+		// BossDash 연결
+		bossDash = GetComponent<BossDash>();
+		if (bossDash == null)
+			Debug.LogError("BossDash 컴포넌트를 찾을 수 없습니다.");
 		else
+			bossDash.onDashEnd = OnDashEnd;  // 콜백 연결
+	}
+
+	private void Start()
+	{
+		StartCoroutine(BossAttackLoop());
+	}
+
+	private IEnumerator BossAttackLoop()
+	{
+		while (true)
 		{
-			Debug.LogError("Player 오브젝트를 찾을 수 없습니다.");
+			// 1. 돌진 쿨다운 대기
+			yield return new WaitForSeconds(waitBeforeRotate);
+
+			// 2. 플레이어 방향으로 부드럽게 회전
+			yield return StartCoroutine(SmoothRotateToPlayer());
+
+			// 3. 회전 후 2초 대기
+			yield return new WaitForSeconds(waitAfterRotate);
+
+			// 4. 돌진 시작
+			if (bossDash != null)
+			{
+				isAttacking = true;
+				bossDash.TriggerDashFromAI();
+			}
+
+			// 5. 돌진 끝날 때까지 대기
+			while (isAttacking)
+			{
+				yield return null;
+			}
+
+			// 6. 돌진 후 쿨타임
+			yield return new WaitForSeconds(waitAfterDash);
+		}
+	}
+
+	private IEnumerator SmoothRotateToPlayer()
+	{
+		if (player == null) yield break;
+
+		Vector3 direction = (player.position - transform.position).normalized;
+		direction.y = 0f;
+
+		if (direction == Vector3.zero) yield break;
+
+		Quaternion startRot = transform.rotation;
+		Quaternion targetRot = Quaternion.LookRotation(direction);
+
+		float t = 0f;
+		while (t < rotationDuration)
+		{
+			t += Time.deltaTime;
+			transform.rotation = Quaternion.Slerp(startRot, targetRot, t / rotationDuration);
+			yield return null;
 		}
 
-		agent = GetComponent<NavMeshAgent>();
+		transform.rotation = targetRot;
 	}
 
-	private void Update()
+	// BossDash에서 돌진이 끝나면 호출되는 콜백
+	public void OnDashEnd()
 	{
-		playerInSightRange = Physics.CheckSphere(transform.position, sightRange, whatIsPlayer);
-		playerInAttackRange = Physics.CheckSphere(transform.position, attackRange, whatIsPlayer);
-
-		// 항상 플레이어 쪽을 바라보게 함
-		if (player != null && (playerInSightRange || playerInAttackRange))
-		{
-			Vector3 lookDirection = (player.position - transform.position).normalized;
-			lookDirection.y = 0; // 수직 회전 제거
-			if (lookDirection != Vector3.zero)
-				transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(lookDirection), Time.deltaTime * 5f);
-		}
-
-		if (!playerInSightRange && !playerInAttackRange) Patroling();
-		if (playerInSightRange && !playerInAttackRange) ChasePlayer();
-		if (playerInAttackRange && playerInSightRange) AttackPlayer();
-	}
-
-	private void Patroling()
-	{
-		if (!walkPointSet) SearchWalkPoint();
-
-		if (walkPointSet)
-			agent.SetDestination(walkPoint);
-
-		Vector3 distanceToWalkPoint = transform.position - walkPoint;
-		if (distanceToWalkPoint.magnitude < 1f)
-			walkPointSet = false;
-	}
-
-	private void SearchWalkPoint()
-	{
-		float randomZ = Random.Range(-walkPointRange, walkPointRange);
-		float randomX = Random.Range(-walkPointRange, walkPointRange);
-
-		walkPoint = new Vector3(transform.position.x + randomX, transform.position.y,
-			transform.position.z + randomZ);
-
-		if (Physics.Raycast(walkPoint, -transform.up, 2f, whatIsGround))
-			walkPointSet = true;
-	}
-
-	private void ChasePlayer()
-	{
-		if (player == null) return;
-
-		agent.SetDestination(player.position);
-	}
-
-	private void AttackPlayer()
-	{
-		if (player == null || alreadyAttacked) return;
-
-		agent.SetDestination(transform.position); // 멈춤
-
-		/// Attack code here
-		Debug.Log("공격 실행");
-		///
-
-		alreadyAttacked = true;
-		Invoke(nameof(ResetAttack), timeBetweenAttacks);
-	}
-
-	private void ResetAttack()
-	{
-		alreadyAttacked = false;
+		isAttacking = false;
 	}
 }
