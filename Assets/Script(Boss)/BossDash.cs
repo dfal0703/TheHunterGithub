@@ -4,7 +4,7 @@ using System.Collections;
 public class BossDash : MonoBehaviour
 {
     private Rigidbody rb;
-    private Animator animator;
+    public Animator animator;
 
     public float dashSpeed = 16f;          // 돌진 속도
     public float dashDuration = 0.6f;      // 돌진 지속 시간
