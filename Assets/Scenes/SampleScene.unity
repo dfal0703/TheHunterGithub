@@ -224,8 +224,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 28d5596b38dfc1a4e8405bab26463698, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  dashSpeed: 18
-  dashDuration: 0.8
+  animator: {fileID: 0}
+  dashSpeed: 16
+  dashDuration: 0.6
   isDashing: 0
 --- !u!114 &73797498
 MonoBehaviour:
@@ -276,11 +277,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   player: {fileID: 1848434970}
-  rotationDuration: 0.5
-  idleBeforeFirstAttack: 4
+  rotationDuration: 0.7
+  waitBeforeStart: 2.5
   waitAfterRotate: 0.1
-  waitAfterDash: 4
   waitAfterBasicAttack: 2
+  waitAfterDash: 4
 --- !u!195 &73797502
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -315,8 +316,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8f54ceeab83da9d458cdfc234a64513d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  attackCollider: {fileID: 2081908570}
-  isAttacking: 0
 --- !u!1 &203430090
 GameObject:
   m_ObjectHideFlags: 0
@@ -4339,11 +4338,6 @@ CapsuleCollider:
   m_Height: 2
   m_Direction: 1
   m_Center: {x: 0, y: 0, z: 0}
---- !u!136 &2081908570 stripped
-CapsuleCollider:
-  m_CorrespondingSourceObject: {fileID: 5898659458150270177, guid: 36c38a65d57de7d4a9a582f9ee857701, type: 3}
-  m_PrefabInstance: {fileID: 414504580}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &2089120076
 GameObject:
   m_ObjectHideFlags: 0

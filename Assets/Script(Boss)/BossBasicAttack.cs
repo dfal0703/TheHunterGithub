@@ -1,17 +1,25 @@
 using UnityEngine;
 
+// 보스의 기본 공격을 제어하는 스크립트
 public class BossBasicAttack : MonoBehaviour
 {
     private Animator animator;
     private bool isAttacking = false;
 
-    public System.Action onAttackEnd;
+    public Collider attackCollider; // 입 공격용 콜라이더를 직접 연결
+
+    public System.Action onAttackEnd; // 공격 종료 시 호출될 델리게이트
 
     void Start()
     {
         animator = GetComponent<Animator>();
+
+        // 시작 시 콜라이더 비활성화
+        if (attackCollider != null)
+            attackCollider.enabled = false;
     }
 
+    // 외부에서 공격을 요청할 때 호출
     public void TriggerBasicAttack()
     {
         if (isAttacking) return;
@@ -21,16 +29,26 @@ public class BossBasicAttack : MonoBehaviour
         Debug.Log("기본공격 시작");
     }
 
-    // 애니메이션 이벤트에서 호출됨 (BasicAttack 마지막 프레임에 설정)
+    // 애니메이션 이벤트에서 호출됨 (공격 시작 타이밍)
+    public void OnBasicAttackStart()
+    {
+        if (attackCollider != null)
+            attackCollider.enabled = true;
+    }
+
+    // 애니메이션 이벤트에서 호출됨 (공격 판정 타이밍)
     public void OnBasicAttackHit()
     {
         Debug.Log("Boss basic attack hit check triggered.");
     }
 
-    // 애니메이션 이벤트에서 호출됨
+    // 애니메이션 이벤트에서 호출됨 (공격 종료 시점)
     public void OnBasicAttackEnd()
     {
         isAttacking = false;
+
+        if (attackCollider != null)
+            attackCollider.enabled = false;
 
         if (onAttackEnd != null)
             onAttackEnd.Invoke();
@@ -38,7 +56,7 @@ public class BossBasicAttack : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
-        if (!isAttacking) return;
+        if (!isAttacking || attackCollider == null) return;
 
         if (other.CompareTag("Player"))
         {
