@@ -3,131 +3,133 @@ using System.Collections;
 
 public class BossDash : MonoBehaviour
 {
-	private Rigidbody rb;
-	private Animator animator;
+    private Rigidbody rb;
+    private Animator animator;
 
-	public float dashSpeed = 20f;
-	public float dashDuration = 0.5f;
+    public float dashSpeed = 20f;          // 돌진 속도
+    public float dashDuration = 0.5f;      // 돌진 지속 시간
 
-	public bool isDashing = false;
-	private float dashTimer = 0f;
-	private Vector3 dashDirection;
-	private bool isPreparingDash = false;
+    public bool isDashing = false;
+    private float dashTimer = 0f;
+    private Vector3 dashDirection;
+    private bool isPreparingDash = false;
 
-	// BossAi가 대시 종료 후 콜백 등록
-	public System.Action onDashEnd;
+    public System.Action onDashEnd;        // 돌진 종료 콜백
 
-	void Start()
-	{
-		rb = GetComponent<Rigidbody>();
-		animator = GetComponent<Animator>();
-	}
+    void Start()
+    {
+        rb = GetComponent<Rigidbody>();
+        animator = GetComponent<Animator>();
+    }
 
-	void Update()
-	{
-		// Blend Tree 파라미터 전달
-		float blendSpeed = isDashing ? 1f : animator.GetFloat("Speed"); // 유지
-		animator.SetFloat("Speed", blendSpeed);
+    void Update()
+    {
+        if (isDashing)
+        {
+            dashTimer -= Time.deltaTime;
+            if (dashTimer <= 0f)
+            {
+                EndDash();
+            }
+        }
+    }
 
-		if (isDashing)
-		{
-			dashTimer -= Time.deltaTime;
-			if (dashTimer <= 0f)
-			{
-				EndDash();
-			}
-		}
-	}
+    void FixedUpdate()
+    {
+        if (isDashing)
+        {
+            rb.linearVelocity = dashDirection * dashSpeed;
+        }
+        else
+        {
+            rb.linearVelocity = Vector3.zero;
+        }
+    }
 
-	void FixedUpdate()
-	{
-		if (isDashing)
-		{
-			rb.linearVelocity = dashDirection * dashSpeed;
-		}
-		else
-		{
-			rb.linearVelocity = Vector3.zero;
-		}
-	}
+    // BossAi에서 호출하는 돌진 준비 및 Defend 애니메이션 재생 함수
+    public void TriggerDashFromAI()
+    {
+        if (!isPreparingDash && !isDashing)
+        {
+            StartCoroutine(PrepareDash());
+        }
+    }
 
-	public void TriggerDashFromAI()
-	{
-		if (!isDashing && !isPreparingDash)
-		{
-			StartCoroutine(PrepareDash());
-		}
-	}
+    // 돌진 준비 코루틴 (Defend 애니메이션 대기)
+    IEnumerator PrepareDash()
+    {
+        isPreparingDash = true;
 
-	IEnumerator PrepareDash()
-	{
-		isPreparingDash = true;
+        // Defend 애니메이션 실행
+        if (animator != null)
+        {
+            animator.SetTrigger("Defend");
+        }
 
-		// 이미 BossAi에서 방향 설정되었으므로 회전 생략
+        // Defend 애니메이션 재생 시간 대기 (예: 1초)
+        yield return new WaitForSeconds(1.0f);
 
-		// Defend 애니메이션 실행
-		if (animator != null)
-		{
-			animator.SetTrigger("Defend");
-		}
+        StartDash();
+        isPreparingDash = false;
+    }
 
-		yield return new WaitForSeconds(1.0f); // 대기 시간
+    // 돌진 시작
+    private void StartDash()
+    {
+        isDashing = true;
+        dashTimer = dashDuration;
 
-		StartDash();
-		isPreparingDash = false;
-	}
+        dashDirection = transform.forward;
+    }
 
-	void StartDash()
-	{
-		isDashing = true;
-		dashTimer = dashDuration;
+    // 돌진 종료 처리
+    private void EndDash()
+    {
+        isDashing = false;
+        rb.linearVelocity = Vector3.zero;
 
-		// BossAi에서 이미 회전했으므로 그 방향으로 돌진
-		dashDirection = transform.forward;
+        StartCoroutine(DelayToIdle(1.0f)); // 애니메이션 자연스럽게 종료
 
-		animator.SetFloat("Speed", 1f); // Run
-	}
+        if (onDashEnd != null)
+            onDashEnd.Invoke();
+    }
 
-	void EndDash()
-	{
-		isDashing = false;
-		rb.linearVelocity = Vector3.zero;
+    // 애니메이션을 자연스럽게 Idle로 전환하는 딜레이
+    private IEnumerator DelayToIdle(float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        // Idle 전환이 필요하면 여기서 처리
+    }
 
-		StartCoroutine(DelayToIdle(0.8f));
+    // 돌진 중 플레이어 충돌 체크 및 데미지 적용
+    void OnCollisionEnter(Collision collision)
+    {
+        if (!isDashing) return;
 
-		// BossAi에게 알림
-		if (onDashEnd != null)
-			onDashEnd.Invoke();
-	}
+        Transform t = collision.transform;
+        while (t != null)
+        {
+            if (t.CompareTag("Player"))
+            {
+                PlayerDamaged pd = t.GetComponent<PlayerDamaged>();
+                if (pd == null) pd = t.GetComponentInParent<PlayerDamaged>();
+                if (pd == null) pd = t.GetComponentInChildren<PlayerDamaged>();
 
-	IEnumerator DelayToIdle(float delay)
-	{
-		animator.SetFloat("Speed", 1f); // 유지
-		yield return new WaitForSeconds(delay);
-		animator.SetFloat("Speed", 0f); // Idle
-	}
-
-	void OnCollisionEnter(Collision collision)
-	{
-		if (!isDashing) return;
-
-		Transform t = collision.transform;
-		while (t != null)
-		{
-			if (t.CompareTag("Player"))
-			{
-				PlayerDamaged pd = t.GetComponent<PlayerDamaged>();
-				if (pd == null) pd = t.GetComponentInParent<PlayerDamaged>();
-				if (pd == null) pd = t.GetComponentInChildren<PlayerDamaged>();
-
-				if (pd != null)
-				{
-					pd.TakeDamage(15); // 15 데미지 직접 적용
-					Debug.Log("보스 돌진! 플레이어에게 15 데미지를 입혔습니다.");
-				}
-				break;
-			}
-			t = t.parent;
-		}
-	}
+                if (pd != null)
+                {
+                    pd.TakeDamage(15);
+                    Debug.Log("Boss Dash hit Player - 15 damage applied.");
+                }
+                break;
+            }
+            t = t.parent;
+        }
+    }
+    // Defend 애니메이션 마지막 프레임에서 호출하는 함수
+    public void OnDefendEnd()
+    {
+        // 돌진 시작 처리
+        StartDash();
+        isPreparingDash = false;
+    }
 }

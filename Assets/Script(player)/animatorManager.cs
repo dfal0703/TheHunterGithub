@@ -13,7 +13,7 @@ public class AnimatorManager : MonoBehaviour
     int upperBodyLayerIndex = -1; // UpperBodyLayer 인덱스 저장용
 
     // 공격 관련 변수
-    private float attackCooldown = 1f;      // 공격 후 딜레이 시간 (움직임 제한 유지)
+    private float attackCooldown = 0f;      // 공격 후 딜레이 시간 (움직임 제한 유지)
     private float cooldownTimer = 0f;       // 딜레이 타이머
     private bool isInCooldown = false;      // 딜레이 상태 플래그
 
@@ -41,8 +41,6 @@ public class AnimatorManager : MonoBehaviour
 
                 // 애니메이션 재생 재개
                 animator.speed = 1f;
-
-                Debug.Log("딜레이 종료: 애니메이션 재생 재개");
             }
         }
     }
@@ -93,7 +91,6 @@ public class AnimatorManager : MonoBehaviour
         // 현재 프레임에서 애니메이션 정지
         animator.speed = 0f;
 
-        Debug.Log("공격 애니메이션 종료: 현재 프레임 정지, 딜레이 시작");
     }
 
     // 공격 애니메이션 종료 처리 (StateMachineBehaviour 또는 이벤트에서 호출됨)

@@ -277,9 +277,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   player: {fileID: 1848434970}
   rotationDuration: 0.5
-  waitBeforeRotate: 5
-  waitAfterRotate: 2
-  waitAfterDash: 5
+  idleBeforeFirstAttack: 4
+  waitAfterRotate: 0.1
+  waitAfterDash: 4
+  waitAfterBasicAttack: 2
 --- !u!195 &73797502
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -302,6 +303,20 @@ NavMeshAgent:
   m_BaseOffset: 0
   m_WalkableMask: 4294967295
   m_ObstacleAvoidanceType: 4
+--- !u!114 &73797505
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 73797488}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f54ceeab83da9d458cdfc234a64513d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  attackCollider: {fileID: 2081908570}
+  isAttacking: 0
 --- !u!1 &203430090
 GameObject:
   m_ObjectHideFlags: 0
@@ -1436,6 +1451,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 174418, guid: 36c38a65d57de7d4a9a582f9ee857701, type: 3}
       insertIndex: -1
       addedObject: {fileID: 73797501}
+    - targetCorrespondingSourceObject: {fileID: 174418, guid: 36c38a65d57de7d4a9a582f9ee857701, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 73797505}
   m_SourcePrefab: {fileID: 100100000, guid: 36c38a65d57de7d4a9a582f9ee857701, type: 3}
 --- !u!1 &433037078
 GameObject:
@@ -4321,6 +4339,11 @@ CapsuleCollider:
   m_Height: 2
   m_Direction: 1
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!136 &2081908570 stripped
+CapsuleCollider:
+  m_CorrespondingSourceObject: {fileID: 5898659458150270177, guid: 36c38a65d57de7d4a9a582f9ee857701, type: 3}
+  m_PrefabInstance: {fileID: 414504580}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &2089120076
 GameObject:
   m_ObjectHideFlags: 0
