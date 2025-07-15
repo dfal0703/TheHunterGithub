@@ -8,7 +8,7 @@ public class BossAi : MonoBehaviour
     private BossBasicAttack bossBasicAttack;
 
     public float rotationDuration = 0.6f;        // 부드러운 회전 시간 (1초로 증가)
-    public float waitBeforeRotate = 4f;        // 초기 대기 시간 (Idle)
+    public float InitialWait = 4f;        // 초기 대기 시간 (Idle)
     public float waitAfterRotate = 0.1f;       // 회전 후 대기 시간
     public float waitAfterDash = 4f;           // 돌진 후 대기 시간
     public float waitAfterBasicAttack = 2f;    // 기본 공격 후 대기 시간
@@ -62,7 +62,7 @@ public class BossAi : MonoBehaviour
     // 1~4번 순서: 4초 대기 → 회전 → 0.1초 대기 → 돌진 (Defend->Dash)
     private IEnumerator InitialSequence()
     {
-        yield return new WaitForSeconds(waitBeforeRotate);   // 4초 대기
+        yield return new WaitForSeconds(InitialWait);   // 4초 대기
 
         yield return StartCoroutine(SmoothRotateToPlayer()); // 회전 (1초, walk 애니메이션 포함)
 
