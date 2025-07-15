@@ -7,17 +7,18 @@ public class BossAi : MonoBehaviour
     private BossDash bossDash;
     private BossBasicAttack bossBasicAttack;
 
-    public float rotationDuration = 0.5f;       // 부드러운 회전 시간
-    public float waitBeforeRotate = 3f;         // 초기 대기 시간 (Idle)
-    public float waitAfterRotate = 0.1f;        // 회전 후 대기 시간
-    public float waitAfterDash = 4f;            // 돌진 후 대기 시간
-    public float waitAfterBasicAttack = 2f;     // 기본 공격 후 대기 시간
+    public float rotationDuration = 0.6f;        // 부드러운 회전 시간 (1초로 증가)
+    public float waitBeforeRotate = 4f;        // 초기 대기 시간 (Idle)
+    public float waitAfterRotate = 0.1f;       // 회전 후 대기 시간
+    public float waitAfterDash = 4f;           // 돌진 후 대기 시간
+    public float waitAfterBasicAttack = 2f;    // 기본 공격 후 대기 시간
 
-    private bool isAttacking = false;            // 공격 중인지 상태 플래그
+    private bool isAttacking = false;           // 공격 중인지 상태 플래그
+    private Animator animator;
 
     private void Awake()
     {
-        // 플레이어 Transform 찾기 (자식 객체 경로 맞춰서)
+        // 플레이어 Transform 찾기 (자식 객체 경로 맞춤)
         GameObject root = GameObject.Find("Player");
         if (root != null)
         {
@@ -39,21 +40,49 @@ public class BossAi : MonoBehaviour
             Debug.LogError("BossBasicAttack 컴포넌트를 찾을 수 없습니다.");
         else
             bossBasicAttack.onAttackEnd = OnBasicAttackEnd;
+
+        // Animator 컴포넌트 가져오기
+        animator = GetComponent<Animator>();
+        if (animator == null)
+            Debug.LogError("Animator 컴포넌트를 찾을 수 없습니다.");
     }
 
     private void Start()
     {
+        // 1~4번 로직은 while 루프 밖에서 실행
+        StartCoroutine(InitialSequence());
+
+        // 이후 상태를 무한 루프로 실행
         StartCoroutine(BossAttackLoop());
+
+        // 1초마다 플레이어 거리 로그 출력
         StartCoroutine(LogDistanceToPlayer());
     }
 
-    // 메인 공격 루프 (무한 루프)
+    // 1~4번 순서: 4초 대기 → 회전 → 0.1초 대기 → 돌진 (Defend->Dash)
+    private IEnumerator InitialSequence()
+    {
+        yield return new WaitForSeconds(waitBeforeRotate);   // 4초 대기
+
+        yield return StartCoroutine(SmoothRotateToPlayer()); // 회전 (1초, walk 애니메이션 포함)
+
+        yield return new WaitForSeconds(waitAfterRotate);    // 0.1초 대기
+
+        // 돌진 준비 및 시작
+        Debug.Log("Initial 돌진 준비 및 시작");
+        isAttacking = true;
+        bossDash.TriggerDashFromAI();  // Defend 애니메이션 및 돌진 실행
+
+        // 돌진 종료 대기
+        yield return new WaitUntil(() => isAttacking == false);
+    }
+
+    // 메인 공격 루프 (5~12번 로직)
     private IEnumerator BossAttackLoop()
     {
         while (true)
         {
-            // 1. Idle 상태에서 기본 대기
-            yield return new WaitForSeconds(waitBeforeRotate);
+            yield return new WaitForSeconds(1f); // 1초 간격으로 조건 체크
 
             if (player == null)
             {
@@ -63,72 +92,80 @@ public class BossAi : MonoBehaviour
 
             float distance = Vector3.Distance(transform.position, player.position);
 
-            // 전방 범위 체크용 코드
+            // 3초 대기 전에 회전, 0.1초 대기 포함 (5~7번)
+            animator.SetFloat("Speed", 0f); // Idle 상태 유지
+            yield return new WaitForSeconds(3f); // 3초 대기 중 조건 검사
+
+            // 조건 검사 전 회전 (8번에 해당하기 때문에 루프 내에서 따로 처리)
+            yield return StartCoroutine(SmoothRotateToPlayer()); // 회전 (1초, walk 애니메이션 포함)
+
+            yield return new WaitForSeconds(waitAfterRotate); // 0.1초 대기
+
+            // 3초 대기 중 조건 검사
             Vector3 toPlayer = (player.position - transform.position).normalized;
-            toPlayer.y = 0f;
-            Vector3 forward = transform.forward;
-            forward.y = 0f;
-            float attackAngle = 70f; // 전방 60도 범위
+            float angle = Vector3.Angle(transform.forward, toPlayer);
 
-            float angleToPlayer = Vector3.Angle(forward, toPlayer);
-
-            // 2. 플레이어가 6.5미터 이내이고, 전방 60도 이내면 기본 공격 실행
-            if (distance <= 6.5f && angleToPlayer <= attackAngle / 2f)
+            // 기본 공격 조건: 거리 6.2m 이내 & 시야 각도 55도 이내
+            if (distance <= 6.2f && angle <= 55f)
             {
-                Debug.Log($"기본 공격 실행 (거리: {distance:F2}, 각도: {angleToPlayer:F1}도)");
+                Debug.Log("기본 공격 조건 만족 - 실행");
                 isAttacking = true;
                 bossBasicAttack.TriggerBasicAttack();
-                yield return new WaitForSeconds(waitAfterBasicAttack);
-                continue;  // 루프 처음으로 돌아가 회전 대기
-            }
-            else
-            {
-                Debug.Log($"기본 공격 불가 (거리: {distance:F2}, 각도: {angleToPlayer:F1}도)");
+
+                yield return new WaitForSeconds(waitAfterBasicAttack); // 기본 공격 후 2초 대기
+                continue;  // 루프 다시 시작 (회전 후 대기)
             }
 
-            // 3. 플레이어가 20미터 이상 멀면 강제 돌진 실행 (회전 -> Defend -> Dash)
+            // 강제 돌진 조건: 거리 20m 이상
             if (distance >= 20f)
             {
-                Debug.Log("플레이어와 20미터 이상 떨어짐. 강제 돌진 실행!");
+                Debug.Log("강제 돌진 조건 만족 - 실행");
                 isAttacking = true;
 
-                // 부드럽게 플레이어 쪽으로 회전
-                yield return StartCoroutine(SmoothRotateToPlayer());
+                // 강제 돌진 전 회전 (이미 회전했으므로 바로 Defend 실행 가능)
+                bossDash.TriggerDashFromAI();
 
-                Debug.Log("Defend 애니메이션 실행 (강제 돌진 준비)");
-                bossDash.TriggerDashFromAI();  // Defend 시작 (애니메이션 이벤트에서 돌진 시작)
-                yield return new WaitUntil(() => isAttacking == false);  // 돌진 종료까지 대기
-
-                Debug.Log("돌진 후 대기 시작");
-                yield return new WaitForSeconds(waitAfterDash);
+                yield return new WaitUntil(() => isAttacking == false);  // 돌진 종료 대기
+                yield return new WaitForSeconds(waitAfterDash);           // 돌진 후 대기 4초
                 continue;
             }
 
-            // 4. 정상 회전 및 돌진 공격 프로세스
-            Debug.Log("회전 및 돌진 공격 프로세스 시작");
+            // 정상 돌진 (9~11번)
+            Debug.Log("정상 돌진 실행");
+            isAttacking = true;
+
+            // 회전 (9번)
             yield return StartCoroutine(SmoothRotateToPlayer());
-            yield return new WaitForSeconds(waitAfterRotate);
 
-            bossDash.TriggerDashFromAI();  // Defend 시작
-            yield return new WaitUntil(() => isAttacking == false);
+            yield return new WaitForSeconds(waitAfterRotate); // 0.1초 대기 (10번)
 
-            yield return new WaitForSeconds(waitAfterDash);
+            // 돌진 실행 (11번)
+            bossDash.TriggerDashFromAI();
+
+            yield return new WaitUntil(() => isAttacking == false); // 돌진 종료 대기
+
+            // 루프 처음으로 (12번)
         }
     }
 
-    // 플레이어 방향으로 부드럽게 회전하는 코루틴
+    // 부드럽게 플레이어 방향으로 회전 (1초 동안 walk 애니메이션 재생)
     private IEnumerator SmoothRotateToPlayer()
     {
         if (player == null) yield break;
 
         Vector3 direction = (player.position - transform.position).normalized;
         direction.y = 0f;
+
         if (direction == Vector3.zero) yield break;
 
         Quaternion startRot = transform.rotation;
         Quaternion targetRot = Quaternion.LookRotation(direction);
 
         float t = 0f;
+
+        // 회전 시작 시 walk 애니메이션 재생
+        animator.SetFloat("Speed", 1f);
+
         while (t < rotationDuration)
         {
             t += Time.deltaTime;
@@ -137,6 +174,9 @@ public class BossAi : MonoBehaviour
         }
 
         transform.rotation = targetRot;
+
+        // 회전 종료 후 idle 상태로 변경
+        animator.SetFloat("Speed", 0f);
     }
 
     // 돌진 종료 시 콜백
@@ -153,7 +193,7 @@ public class BossAi : MonoBehaviour
         isAttacking = false;
     }
 
-    // 1초마다 플레이어와의 거리 출력 (디버깅용)
+    // 1초마다 플레이어와 거리 로그 출력 (디버깅용)
     private IEnumerator LogDistanceToPlayer()
     {
         while (true)

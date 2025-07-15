@@ -6,8 +6,8 @@ public class BossDash : MonoBehaviour
     private Rigidbody rb;
     private Animator animator;
 
-    public float dashSpeed = 20f;          // 돌진 속도
-    public float dashDuration = 0.5f;      // 돌진 지속 시간
+    public float dashSpeed = 16f;          // 돌진 속도
+    public float dashDuration = 0.6f;      // 돌진 지속 시간
 
     public bool isDashing = false;
     private float dashTimer = 0f;
