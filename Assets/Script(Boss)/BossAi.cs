@@ -263,9 +263,8 @@ public class BossAi : MonoBehaviour
         Debug.Log("점프 착지 공격 종료. 8초 대기 시작");
         yield return new WaitForSeconds(8f);
         isAttacking = false;
-        Debug.Log("착지 후 5초 대기 완료");
+        Debug.Log("착지 후 8초 대기 완료, isAttacking = false");
     }
-
 
     // Gizmos를 이용한 꼬리 공격 범위 시각화 (뒤쪽 9m, 좌 -15도 ~ 우 75도)
     private void OnDrawGizmos()

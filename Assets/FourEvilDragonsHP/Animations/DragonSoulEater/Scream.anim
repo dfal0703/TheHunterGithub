@@ -75988,7 +75988,7 @@ AnimationClip:
   m_HasMotionFloatCurves: 0
   m_Events:
   - time: 2.3333333
-    functionName: OnScreamAnimationEnd
+    functionName: AnimEvent_ScreamEnd
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0

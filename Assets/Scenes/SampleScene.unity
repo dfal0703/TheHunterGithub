@@ -343,11 +343,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3e28fa4d8af9eaf4f9710515752d10c6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  groundIndicatorPrefab: {fileID: 215931650}
-  takeOffHeight: 10
-  takeOffDuration: 1.2
   floatDuration: 4
-  landDamageRadius: 6
+  landDamageRadius: 15
   landDamageAmount: 25
 --- !u!1 &203430090
 GameObject:
@@ -485,11 +482,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 203430090}
   m_CullTransparentMesh: 1
---- !u!1 &215931650 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 4390871237024194244, guid: 74dbd235617489042818e6c315ba2aa0, type: 3}
-  m_PrefabInstance: {fileID: 1761087406043722849}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &238455833
 GameObject:
   m_ObjectHideFlags: 0
@@ -4555,6 +4547,14 @@ PrefabInstance:
     - target: {fileID: 5529869163768539710, guid: 74dbd235617489042818e6c315ba2aa0, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7042295365011655361, guid: 74dbd235617489042818e6c315ba2aa0, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 7042295365011655361, guid: 74dbd235617489042818e6c315ba2aa0, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 15
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

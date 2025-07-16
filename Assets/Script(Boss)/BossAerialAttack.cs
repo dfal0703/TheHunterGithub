@@ -6,12 +6,8 @@ public class BossAerialAttack : MonoBehaviour
     private Animator animator;
     private Rigidbody rb;
 
-    public GameObject groundIndicatorPrefab; // 바닥 범위 표시 프리팹
-    private GameObject currentIndicator;
-
-    public float floatDuration = 4f;
-    public float landDamageRadius = 6f;
-    public int landDamageAmount = 25;
+    public float landDamageRadius = 18f;
+    public int landDamageAmount = 50;
 
     private bool isAttacking = false;
 
@@ -54,34 +50,15 @@ public class BossAerialAttack : MonoBehaviour
         takeOffEnded = false;
         yield return new WaitUntil(() => takeOffEnded);
 
-        // 3. FlyFloat 상태 진입
-        animator.SetInteger("State", 2);
-        Debug.Log("공중 체류 상태 (float 중)");
-
-        // 바닥 범위 표시 생성
-        if (groundIndicatorPrefab != null)
-        {
-            Vector3 groundPos = new Vector3(transform.position.x, 0.01f, transform.position.z);
-            currentIndicator = Instantiate(groundIndicatorPrefab, groundPos, Quaternion.identity);
-        }
-
-        yield return new WaitForSeconds(floatDuration);
-
         // 4. Land 애니메이션 상태 진입
-        animator.SetInteger("State", 3);
+        animator.SetInteger("State", 2);
         Debug.Log("Land 애니메이션 상태 진입");
-
-        // 피격 판정
-        DealLandingDamage();
-
-        // 이펙트 제거
-        if (currentIndicator != null)
-        {
-            Destroy(currentIndicator);
-        }
-
+        
         landEnded = false;
         yield return new WaitUntil(() => landEnded);
+
+        // 착지 범위 표시 및 데미지 처리 코루틴 실행
+        yield return StartCoroutine(LandingDamageRoutine());
 
         // 상태 초기화
         animator.SetInteger("State", 0);
@@ -90,6 +67,67 @@ public class BossAerialAttack : MonoBehaviour
 
         if (onAerialAttackEnd != null)
             onAerialAttackEnd.Invoke();
+    }
+
+    private IEnumerator LandingDamageRoutine()
+    {
+        // 임시 원형 범위 표시 생성
+        GameObject debugCircle = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+
+        // 위치를 바닥 바로 위로 설정
+        debugCircle.transform.position = new Vector3(transform.position.x, 1f, transform.position.z);
+
+        // 크기 설정: 직경 = 2 * 반경, 두께는 0.1f 정도로 얇게
+        float diameter = landDamageRadius * 2f;
+        debugCircle.transform.localScale = new Vector3(diameter, 0.1f, diameter);
+
+        // 충돌 비활성화 (범위 표시용이므로)
+        Collider col = debugCircle.GetComponent<Collider>();
+        if (col != null) col.enabled = false;
+
+        // 반투명 빨간색 머티리얼 설정
+        Renderer rend = debugCircle.GetComponent<Renderer>();
+        if (rend != null)
+        {
+            rend.material = new Material(Shader.Find("Standard"));
+            rend.material.color = new Color(1f, 0f, 0f, 0.5f);
+            rend.material.SetFloat("_Mode", 3); // Transparent
+            rend.material.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            rend.material.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            rend.material.SetInt("_ZWrite", 0);
+            rend.material.DisableKeyword("_ALPHATEST_ON");
+            rend.material.EnableKeyword("_ALPHABLEND_ON");
+            rend.material.DisableKeyword("_ALPHAPREMULTIPLY_ON");
+            rend.material.renderQueue = 3000;
+        }
+
+        // 착지 시 데미지 처리
+        DealLandingDamage();
+
+        // 0.5초간 범위 표시 유지
+        yield return new WaitForSeconds(0.5f);
+
+        Destroy(debugCircle);
+    }
+
+    private void DealLandingDamage()
+    {
+        Collider[] hits = Physics.OverlapSphere(transform.position, landDamageRadius);
+        foreach (Collider hit in hits)
+        {
+            if (hit.CompareTag("Player"))
+            {
+                PlayerDamaged pd = hit.GetComponent<PlayerDamaged>();
+                if (pd == null) pd = hit.GetComponentInParent<PlayerDamaged>();
+                if (pd == null) pd = hit.GetComponentInChildren<PlayerDamaged>();
+
+                if (pd != null)
+                {
+                    pd.TakeDamage(landDamageAmount);
+                    Debug.Log("광역 착지 데미지: " + landDamageAmount);
+                }
+            }
+        }
     }
 
     // 애니메이션 이벤트: Scream 종료
@@ -113,30 +151,10 @@ public class BossAerialAttack : MonoBehaviour
         landEnded = true;
     }
 
-    private void DealLandingDamage()
-    {
-        Collider[] hits = Physics.OverlapSphere(transform.position, landDamageRadius);
-        foreach (Collider hit in hits)
-        {
-            if (hit.CompareTag("Player"))
-            {
-                PlayerDamaged pd = hit.GetComponent<PlayerDamaged>();
-                if (pd == null) pd = hit.GetComponentInParent<PlayerDamaged>();
-                if (pd == null) pd = hit.GetComponentInChildren<PlayerDamaged>();
-
-                if (pd != null)
-                {
-                    pd.TakeDamage(landDamageAmount);
-                    Debug.Log("광역 착지 데미지: " + landDamageAmount);
-                }
-            }
-        }
-    }
-
     // 디버그용 Gizmo 표시
     private void OnDrawGizmosSelected()
     {
-        Gizmos.color = Color.red;
+        Gizmos.color = new Color(1f, 0f, 0f, 0.25f);
         Gizmos.DrawWireSphere(transform.position, landDamageRadius);
     }
 }
