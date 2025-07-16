@@ -47,7 +47,7 @@ public class PlayerDamaged : MonoBehaviour
             TakeDamage(10);             // 10만큼 데미지
             currentCooldown = damageCooldown;
             isAttacked = false;
-        }
+        }//의미없는 코드. 일단 유지
 
         // 쿨다운 시간 감소
         if (currentCooldown > 0f)
@@ -91,7 +91,7 @@ public class PlayerDamaged : MonoBehaviour
                 animatorManager.UpdateAnimatorValues(0f, 1f, false, true);
             }
 
-            StartCoroutine(HealOverTime(healAmount, 3.0f));
+            StartCoroutine(HealOverTime(healAmount, 5f));
         }
     }
 
