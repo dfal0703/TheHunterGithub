@@ -7,6 +7,7 @@ public class BossAi : MonoBehaviour
     private BossDash bossDash;
     private BossBasicAttack bossBasicAttack;
     private BossTailAttack tailAttack;
+    private BossAerialAttack aerialAttack;
 
     public float rotationDuration = 0.75f;             // 회전 시간
     public float waitBeforeStart = 2.5f;               // 시작 대기 시간
@@ -18,6 +19,8 @@ public class BossAi : MonoBehaviour
     private bool isAttacking = false;
     private int basicAttackCount = 0;                  // 기본 공격 누적 카운트
     private int tailAttackCount = 0;                   // 꼬리 공격 누적 카운트
+    private bool flyAttackTriggered = false;
+
 
     private void Awake()
     {
@@ -48,11 +51,28 @@ public class BossAi : MonoBehaviour
             Debug.LogError("BossTailAttack 컴포넌트를 찾을 수 없습니다.");
         else
             tailAttack.onTailAttackEnd = OnTailAttackEnd;
+
+        aerialAttack = GetComponent<BossAerialAttack>();
+        if (aerialAttack == null)
+            Debug.LogError("BossAerialAttack 컴포넌트를 찾을 수 없습니다.");
+
+        aerialAttack.onAerialAttackEnd = () =>
+        {
+            StartCoroutine(HandleAerialAttackEnd());
+        };
     }
 
     private void Start()
     {
         StartCoroutine(AttackLoop());
+    }
+
+    void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.Space))
+        {
+            flyAttackTriggered = true;
+        }
     }
 
     private IEnumerator AttackLoop()
@@ -86,6 +106,22 @@ public class BossAi : MonoBehaviour
             {
                 timer -= Time.deltaTime;
                 if (player == null) break;
+
+                // 테스트용: 스페이스바를 누르면 공중 착지 공격 발동
+                if (flyAttackTriggered)
+                {
+                    flyAttackTriggered = false;
+                    Debug.Log("스페이스바 눌림 → 점프 착지 공격 시도");
+                    isAttacking = true;
+                    aerialAttack.TriggerAerialPattern();
+
+                    // 점프 공격이 완료될 때까지 대기
+                    yield return new WaitUntil(() => !isAttacking);
+                    break;
+                }
+                
+                // 이하 기본 공격, 꼬리 공격 등 원래 로직 계속...
+
 
                 Vector3 toPlayer = player.position - transform.position;
                 float distance = toPlayer.magnitude;
@@ -221,6 +257,15 @@ public class BossAi : MonoBehaviour
         isAttacking = false;
         Debug.Log("꼬리 공격 종료");
     }
+
+    private IEnumerator HandleAerialAttackEnd()
+    {
+        Debug.Log("점프 착지 공격 종료. 8초 대기 시작");
+        yield return new WaitForSeconds(8f);
+        isAttacking = false;
+        Debug.Log("착지 후 5초 대기 완료");
+    }
+
 
     // Gizmos를 이용한 꼬리 공격 범위 시각화 (뒤쪽 9m, 좌 -15도 ~ 우 75도)
     private void OnDrawGizmos()
