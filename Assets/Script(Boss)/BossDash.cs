@@ -1,6 +1,7 @@
 using UnityEngine;
 using System.Collections;
 
+// 보스의 돌진 공격을 제어하는 스크립트
 public class BossDash : MonoBehaviour
 {
     private Rigidbody rb;
@@ -13,6 +14,7 @@ public class BossDash : MonoBehaviour
     private float dashTimer = 0f;
     private Vector3 dashDirection;
     private bool isPreparingDash = false;
+    private bool hasHit = false;           // 중복 공격 방지를 위한 플래그
 
     public System.Action onDashEnd;        // 돌진 종료 콜백
 
@@ -66,8 +68,8 @@ public class BossDash : MonoBehaviour
             animator.SetTrigger("Defend");
         }
 
-        // Defend 애니메이션 재생 시간 대기 (예: 1초)
-        yield return new WaitForSeconds(1.0f);
+        // Defend 애니메이션 재생 시간 대기 (예: 0.7초)
+        yield return new WaitForSeconds(1f);
 
         StartDash();
         isPreparingDash = false;
@@ -77,8 +79,8 @@ public class BossDash : MonoBehaviour
     private void StartDash()
     {
         isDashing = true;
+        hasHit = false;
         dashTimer = dashDuration;
-
         dashDirection = transform.forward;
     }
 
@@ -104,7 +106,7 @@ public class BossDash : MonoBehaviour
     // 돌진 중 플레이어 충돌 체크 및 데미지 적용
     void OnCollisionEnter(Collision collision)
     {
-        if (!isDashing) return;
+        if (!isDashing || hasHit) return;
 
         Transform t = collision.transform;
         while (t != null)
@@ -118,13 +120,15 @@ public class BossDash : MonoBehaviour
                 if (pd != null)
                 {
                     pd.TakeDamage(15);
-                    Debug.Log("Boss Dash hit Player - 15 damage applied.");
+                    Debug.Log("대시 공격 적중. 플레이어에게 15 데미지");
+                    hasHit = true; // 중복 충돌 방지
                 }
                 break;
             }
             t = t.parent;
         }
     }
+
     // Defend 애니메이션 마지막 프레임에서 호출하는 함수
     public void OnDefendEnd()
     {

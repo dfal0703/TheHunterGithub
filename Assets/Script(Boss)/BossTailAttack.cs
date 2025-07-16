@@ -5,6 +5,7 @@ public class BossTailAttack : MonoBehaviour
 {
     private Animator animator;
     private bool isAttacking = false;
+    private bool hasHit = false; // 중복 공격 방지를 위한 플래그
 
     public Collider tailCollider; // 꼬리 공격용 콜라이더를 직접 연결
 
@@ -25,6 +26,7 @@ public class BossTailAttack : MonoBehaviour
         if (isAttacking) return;
 
         isAttacking = true;
+        hasHit = false;
         animator.SetTrigger("TailAttack");
         Debug.Log("꼬리 공격 시작");
     }
@@ -43,6 +45,7 @@ public class BossTailAttack : MonoBehaviour
             tailCollider.enabled = false;
 
         isAttacking = false;
+        hasHit = false;
 
         if (onTailAttackEnd != null)
             onTailAttackEnd.Invoke();
@@ -50,7 +53,7 @@ public class BossTailAttack : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
-        if (!isAttacking || tailCollider == null) return;
+        if (!isAttacking || tailCollider == null || hasHit) return;
 
         if (other.CompareTag("Player"))
         {
@@ -62,6 +65,7 @@ public class BossTailAttack : MonoBehaviour
             {
                 pd.TakeDamage(12);
                 Debug.Log("꼬리 공격 적중. 플레이어에게 12 데미지");
+                hasHit = true; // 한 번만 공격
             }
         }
     }

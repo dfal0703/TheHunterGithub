@@ -5,6 +5,7 @@ public class BossBasicAttack : MonoBehaviour
 {
     private Animator animator;
     private bool isAttacking = false;
+    private bool hasHit = false; // 중복 공격 방지를 위한 플래그
 
     public Collider attackCollider; // 입 공격용 콜라이더를 직접 연결
 
@@ -25,6 +26,7 @@ public class BossBasicAttack : MonoBehaviour
         if (isAttacking) return;
 
         isAttacking = true;
+        hasHit = false;
         animator.SetTrigger("BasicAttack");
         Debug.Log("기본공격 시작");
     }
@@ -46,6 +48,7 @@ public class BossBasicAttack : MonoBehaviour
     public void OnBasicAttackEnd()
     {
         isAttacking = false;
+        hasHit = false;
 
         if (attackCollider != null)
             attackCollider.enabled = false;
@@ -56,7 +59,7 @@ public class BossBasicAttack : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
-        if (!isAttacking || attackCollider == null) return;
+        if (!isAttacking || attackCollider == null || hasHit) return;
 
         if (other.CompareTag("Player"))
         {
@@ -68,6 +71,7 @@ public class BossBasicAttack : MonoBehaviour
             {
                 pd.TakeDamage(10);
                 Debug.Log("기본공격 적중. 플레이어에게 10 데미지");
+                hasHit = true; // 한 번만 공격
             }
         }
     }

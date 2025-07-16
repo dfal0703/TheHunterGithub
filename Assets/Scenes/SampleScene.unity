@@ -241,29 +241,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   maxHealth: 1000
---- !u!136 &73797499
-CapsuleCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 73797488}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 2
-  m_Radius: 0.4
-  m_Height: 3
-  m_Direction: 2
-  m_Center: {x: 0, y: 0.7, z: -4}
 --- !u!114 &73797501
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -277,11 +254,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   player: {fileID: 1848434970}
-  rotationDuration: 0.7
+  rotationDuration: 0.75
   waitBeforeStart: 2.5
   waitAfterRotate: 0.1
-  waitAfterBasicAttack: 2
-  waitAfterDash: 4
+  waitAfterBasicAttack: 3.5
+  waitAfterDash: 4.5
+  waitAfterTailAttack: 3.5
 --- !u!195 &73797502
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -316,6 +294,43 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8f54ceeab83da9d458cdfc234a64513d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  attackCollider: {fileID: 2081908570}
+--- !u!114 &73797507
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 73797488}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c104f5b7780ac764b916a321759d8d68, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  tailCollider: {fileID: 987100640}
+--- !u!136 &73797508
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 73797488}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.5
+  m_Height: 5.26
+  m_Direction: 2
+  m_Center: {x: 0, y: 0.91, z: -3.24}
 --- !u!1 &203430090
 GameObject:
   m_ObjectHideFlags: 0
@@ -1443,9 +1458,6 @@ PrefabInstance:
       addedObject: {fileID: 73797498}
     - targetCorrespondingSourceObject: {fileID: 174418, guid: 36c38a65d57de7d4a9a582f9ee857701, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 73797499}
-    - targetCorrespondingSourceObject: {fileID: 174418, guid: 36c38a65d57de7d4a9a582f9ee857701, type: 3}
-      insertIndex: -1
       addedObject: {fileID: 73797502}
     - targetCorrespondingSourceObject: {fileID: 174418, guid: 36c38a65d57de7d4a9a582f9ee857701, type: 3}
       insertIndex: -1
@@ -1453,6 +1465,12 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 174418, guid: 36c38a65d57de7d4a9a582f9ee857701, type: 3}
       insertIndex: -1
       addedObject: {fileID: 73797505}
+    - targetCorrespondingSourceObject: {fileID: 174418, guid: 36c38a65d57de7d4a9a582f9ee857701, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 73797507}
+    - targetCorrespondingSourceObject: {fileID: 174418, guid: 36c38a65d57de7d4a9a582f9ee857701, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 73797508}
   m_SourcePrefab: {fileID: 100100000, guid: 36c38a65d57de7d4a9a582f9ee857701, type: 3}
 --- !u!1 &433037078
 GameObject:
@@ -2681,6 +2699,11 @@ MonoBehaviour:
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
+--- !u!136 &987100640 stripped
+CapsuleCollider:
+  m_CorrespondingSourceObject: {fileID: 6290791649282527283, guid: 36c38a65d57de7d4a9a582f9ee857701, type: 3}
+  m_PrefabInstance: {fileID: 414504580}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1012403940
 GameObject:
   m_ObjectHideFlags: 0
@@ -4338,6 +4361,11 @@ CapsuleCollider:
   m_Height: 2
   m_Direction: 1
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!136 &2081908570 stripped
+CapsuleCollider:
+  m_CorrespondingSourceObject: {fileID: 5898659458150270177, guid: 36c38a65d57de7d4a9a582f9ee857701, type: 3}
+  m_PrefabInstance: {fileID: 414504580}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &2089120076
 GameObject:
   m_ObjectHideFlags: 0
