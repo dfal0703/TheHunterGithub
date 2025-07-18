@@ -28,7 +28,7 @@ public class BossTailAttack : MonoBehaviour
         isAttacking = true;
         hasHit = false;
         animator.SetTrigger("TailAttack");
-        Debug.Log("꼬리 공격 시작");
+        //Debug.Log("꼬리 공격 시작");
     }
 
     // 애니메이션 이벤트에서 호출됨 (공격 시작 타이밍)

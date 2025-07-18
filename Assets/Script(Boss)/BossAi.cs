@@ -13,8 +13,8 @@ public class BossAi : MonoBehaviour
     public float waitBeforeStart = 2.5f;               // 시작 대기 시간
     public float waitAfterRotate = 0.1f;               // 회전 후 대기 시간
     public float waitAfterBasicAttack = 3.5f;          // 기본 공격 후 대기 시간
-    public float waitAfterDash = 4.5f;                 // 돌진 후 대기 시간
-    public float waitAfterTailAttack = 3.5f;           // 꼬리 공격 후 대기 시간
+    public float waitAfterDash = 5.0f;                 // 돌진 후 대기 시간
+    public float waitAfterTailAttack = 4.0f;           // 꼬리 공격 후 대기 시간
 
     private bool isAttacking = false;
     private int basicAttackCount = 0;                  // 기본 공격 누적 카운트
@@ -71,8 +71,8 @@ public class BossAi : MonoBehaviour
 
         Animator animator = GetComponent<Animator>();
         animator.SetTrigger("Scream");
-        Debug.Log("Scream 애니메이션 실행");
-        Debug.Log("포효 피격. 경직 판정 추가 예정");
+        //Debug.Log("Scream 애니메이션 실행");
+        //Debug.Log("포효 피격. 경직 판정 추가 예정");
 
         yield return new WaitForSeconds(4f);
 
@@ -80,7 +80,7 @@ public class BossAi : MonoBehaviour
         yield return new WaitForSeconds(waitAfterRotate);
 
         // 초기 돌진
-        Debug.Log("초기 돌진 실행");
+        //Debug.Log("초기 돌진 실행");
         isAttacking = true;
         bossDash.TriggerDashFromAI();
         yield return new WaitUntil(() => !isAttacking);
@@ -96,7 +96,7 @@ public class BossAi : MonoBehaviour
             // 15% 확률로 공중 착지 공격 실행
             if (Random.value < 0.15f)
             {
-                Debug.Log("공중 공격 확률 성공. 점프 착지 공격 실행");
+                //Debug.Log("공중 공격 확률 성공. 점프 착지 공격 실행");
                 isAttacking = true;
                 aerialAttack.TriggerAerialPattern();
 
@@ -115,18 +115,18 @@ public class BossAi : MonoBehaviour
 
                 Vector3 toPlayerFlat = new Vector3(toPlayer.x, 0f, toPlayer.z).normalized;
                 Vector3 forward = new Vector3(transform.forward.x, 0f, transform.forward.z).normalized;
-                Vector3 back = -forward;
 
-                // 꼬리 각도는 절대값 기준으로 계산
-                float backAngle = Vector3.Angle(back, toPlayerFlat);
+                float signedAngle = Vector3.SignedAngle(forward, toPlayerFlat, Vector3.up);
+                float angleFromBack = Mathf.DeltaAngle(signedAngle, 180f);
 
-                Debug.Log("꼬리 검사: 거리 = " + distance.ToString("F2") + ", 각도 = " + backAngle.ToString("F1"));
+                //Debug.Log("꼬리 검사: 거리 = " + distance.ToString("F2") +
+                          //", signedAngle = " + signedAngle.ToString("F1") +
+                          //", 뒤쪽 기준 오차 = " + angleFromBack.ToString("F1"));
 
-                // 꼬리 공격 조건: 뒤쪽 9m 이내, 각도 0~85도
-                if (distance <= 9f && backAngle >= -15f && backAngle <= 85f)
+                // 후방 기준 좌측 15도 ~ 우측 90도 범위 판정
+                if (distance <= 9f && angleFromBack >= -180f && angleFromBack <= 15f)
                 {
-                    Debug.Log("꼬리 공격 조건 충족. 꼬리 공격 실행");
-                    yield return null; // 한 프레임 대기
+                    //Debug.Log("꼬리 공격 조건 충족. 꼬리 공격 실행");
 
                     isAttacking = true;
                     tailAttackCount++;
@@ -136,17 +136,19 @@ public class BossAi : MonoBehaviour
 
                     if (tailAttackCount >= 3)
                     {
-                        Debug.Log("꼬리 공격 3회. 강제 돌진 실행");
+                        //Debug.Log("꼬리 공격 3회. 강제 돌진 실행");
                         yield return StartCoroutine(ForceDash());
                     }
                     break;
                 }
 
+
+
                 // 기본 공격 조건
                 float angle = Vector3.Angle(forward, toPlayerFlat);
                 if (distance <= 6f && angle <= 56f)
                 {
-                    Debug.Log("기본 공격 실행");
+                    //Debug.Log("기본 공격 실행");
                     isAttacking = true;
                     basicAttackCount++;
                     bossBasicAttack.TriggerBasicAttack();
@@ -155,7 +157,7 @@ public class BossAi : MonoBehaviour
 
                     if (basicAttackCount >= 3)
                     {
-                        Debug.Log("기본 공격 3회. 강제 돌진 실행");
+                        //Debug.Log("기본 공격 3회. 강제 돌진 실행");
                         yield return StartCoroutine(ForceDash());
                     }
                     break;
@@ -164,7 +166,7 @@ public class BossAi : MonoBehaviour
                 // 강제 돌진 조건: 거리 20 이상
                 if (distance >= 20f)
                 {
-                    Debug.Log("플레이어와 거리 20 이상. 강제 돌진 실행");
+                    //Debug.Log("플레이어와 거리 20 이상. 강제 돌진 실행");
                     yield return StartCoroutine(ForceDash());
                     break;
                 }
@@ -173,7 +175,7 @@ public class BossAi : MonoBehaviour
                 yield return StartCoroutine(SmoothRotateToPlayer());
                 yield return new WaitForSeconds(waitAfterRotate);
 
-                Debug.Log("정상 돌진 실행");
+                //Debug.Log("정상 돌진 실행");
                 isAttacking = true;
                 bossDash.TriggerDashFromAI();
                 yield return new WaitUntil(() => !isAttacking);
@@ -229,62 +231,26 @@ public class BossAi : MonoBehaviour
     private void OnDashEnd()
     {
         isAttacking = false;
-        Debug.Log("돌진 종료");
+        //Debug.Log("돌진 종료");
     }
 
     private void OnBasicAttackEnd()
     {
         isAttacking = false;
-        Debug.Log("기본 공격 종료");
+        //Debug.Log("기본 공격 종료");
     }
 
     private void OnTailAttackEnd()
     {
         isAttacking = false;
-        Debug.Log("꼬리 공격 종료");
+        //Debug.Log("꼬리 공격 종료");
     }
 
     private IEnumerator HandleAerialAttackEnd()
     {
-        Debug.Log("점프 착지 공격 종료. 8초 대기 시작");
+        //Debug.Log("점프 착지 공격 종료. 8초 대기 시작");
         yield return new WaitForSeconds(8f);
         isAttacking = false;
-        Debug.Log("착지 후 8초 대기 완료, isAttacking = false");
-    }
-
-    // Gizmos를 이용한 꼬리 공격 범위 시각화 (뒤쪽 9m, 좌 -15도 ~ 우 85도)
-    private void OnDrawGizmos()
-    {
-        if (player == null)
-            return;
-
-        Vector3 pos = transform.position;
-        Vector3 forward = new Vector3(transform.forward.x, 0f, transform.forward.z).normalized;
-        Vector3 back = -forward;
-        float radius = 9f;
-
-        Gizmos.color = Color.yellow;
-        Gizmos.DrawWireSphere(pos, radius);
-
-        float leftAngle = -15f;
-        float rightAngle = 85f;
-
-        Vector3 leftDir = Quaternion.Euler(0, leftAngle, 0) * back;
-        Vector3 rightDir = Quaternion.Euler(0, rightAngle, 0) * back;
-
-        Gizmos.DrawLine(pos, pos + leftDir * radius);
-        Gizmos.DrawLine(pos, pos + rightDir * radius);
-
-        int segments = 30;
-        Vector3 prev = pos + leftDir * radius;
-        for (int i = 1; i <= segments; i++)
-        {
-            float t = i / (float)segments;
-            float angle = Mathf.Lerp(leftAngle, rightAngle, t);
-            Vector3 dir = Quaternion.Euler(0, angle, 0) * back;
-            Vector3 point = pos + dir * radius;
-            Gizmos.DrawLine(prev, point);
-            prev = point;
-        }
+        //Debug.Log("착지 후 8초 대기 완료, isAttacking = false");
     }
 }

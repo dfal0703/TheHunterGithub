@@ -28,7 +28,7 @@ public class BossBasicAttack : MonoBehaviour
         isAttacking = true;
         hasHit = false;
         animator.SetTrigger("BasicAttack");
-        Debug.Log("기본공격 시작");
+        //Debug.Log("기본공격 시작");
     }
 
     // 애니메이션 이벤트에서 호출됨 (공격 시작 타이밍)
@@ -41,7 +41,7 @@ public class BossBasicAttack : MonoBehaviour
     // 애니메이션 이벤트에서 호출됨 (공격 판정 타이밍)
     public void OnBasicAttackHit()
     {
-        Debug.Log("Boss basic attack hit check triggered.");
+        //Debug.Log("Boss basic attack hit check triggered.");
     }
 
     // 애니메이션 이벤트에서 호출됨 (공격 종료 시점)

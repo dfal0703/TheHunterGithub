@@ -15,10 +15,12 @@ public class PlayerStamina : MonoBehaviour
 
     private PlayerLocomotion playerLocomotion;  // 플레이어 이동 제어 스크립트
     private InputManager inputManager;          // 입력 처리 스크립트
+    private PlayerDamaged playerDamaged;        // 플레이어 체력 및 회복 상태 관리 스크립트
 
     public Slider staminaBar;                   // 스테미나 UI 슬라이더
 
     public bool isForcedWalk = false;           // 강제 걷기 상태 여부
+
 
     public AnimatorManager animatorManager;     // 애니메이터 매니저 참조
 
@@ -26,6 +28,7 @@ public class PlayerStamina : MonoBehaviour
     {
         playerLocomotion = GetComponent<PlayerLocomotion>();
         inputManager = GetComponent<InputManager>();
+        playerDamaged = GetComponent<PlayerDamaged>();
 
         currentStamina = maxStamina;
 
@@ -39,16 +42,16 @@ public class PlayerStamina : MonoBehaviour
     void Update()
     {
         bool isSprinting = playerLocomotion.isSprinting;
+        bool isHealing = playerDamaged != null && playerDamaged.isHealing;
 
-        // 공격 중일 때 스프린트(스테미나 감소) 강제 중지 
-        if (animatorManager != null && animatorManager.IsAttacking)
+        // 공격 중이거나 포션 사용 중일 때 스프린트(스테미나 감소) 강제 중지
+        if ((animatorManager != null && animatorManager.IsAttacking) || isHealing)
         {
-            // 공격 중이라면 스프린트 끄기
+            // 공격 또는 포션 사용 중이라면 스프린트 끄기
             if (playerLocomotion.isSprinting)
                 playerLocomotion.isSprinting = false;
 
-            // 스테미나 감소와 회복 로직 모두 스킵
-            // (공격 중에는 스테미나가 줄지도, 늘지도 않도록)
+            // 스테미나 감소 및 회복 모두 일시 중지 (변동 없음)
         }
         else
         {

@@ -38,21 +38,21 @@ public class BossAerialAttack : MonoBehaviour
 
         // 1. Scream 애니메이션 실행
         animator.SetTrigger("TriggerAerialAttack");
-        Debug.Log("Aerial Scream 시작");
+        //Debug.Log("Aerial Scream 시작");
 
         screamEnded = false;
         yield return new WaitUntil(() => screamEnded);
 
         // 2. TakeOff 애니메이션 상태 진입
         animator.SetInteger("State", 1);
-        Debug.Log("TakeOff 애니메이션 상태 진입");
+        //Debug.Log("TakeOff 애니메이션 상태 진입");
 
         takeOffEnded = false;
         yield return new WaitUntil(() => takeOffEnded);
 
-        // 4. Land 애니메이션 상태 진입
+        // 3. Land 애니메이션 상태 진입
         animator.SetInteger("State", 2);
-        Debug.Log("Land 애니메이션 상태 진입");
+        //Debug.Log("Land 애니메이션 상태 진입");
         
         landEnded = false;
         yield return new WaitUntil(() => landEnded);
@@ -63,7 +63,7 @@ public class BossAerialAttack : MonoBehaviour
         // 상태 초기화
         animator.SetInteger("State", 0);
         isAttacking = false;
-        Debug.Log("Aerial 패턴 종료");
+        //Debug.Log("Aerial 패턴 종료");
 
         if (onAerialAttackEnd != null)
             onAerialAttackEnd.Invoke();
@@ -133,21 +133,21 @@ public class BossAerialAttack : MonoBehaviour
     // 애니메이션 이벤트: Scream 종료
     public void AnimEvent_ScreamEnd()
     {
-        Debug.Log("애니메이션 이벤트: Scream 종료");
+        //Debug.Log("애니메이션 이벤트: Scream 종료");
         screamEnded = true;
     }
 
     // 애니메이션 이벤트: TakeOff 종료
     public void AnimEvent_TakeOffEnd()
     {
-        Debug.Log("애니메이션 이벤트: TakeOff 종료");
+        //Debug.Log("애니메이션 이벤트: TakeOff 종료");
         takeOffEnded = true;
     }
 
     // 애니메이션 이벤트: Land 종료
     public void AnimEvent_LandEnd()
     {
-        Debug.Log("애니메이션 이벤트: Land 종료");
+        //Debug.Log("애니메이션 이벤트: Land 종료");
         landEnded = true;
     }
 

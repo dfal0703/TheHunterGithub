@@ -17,6 +17,10 @@ public class AnimatorManager : MonoBehaviour
     private float cooldownTimer = 0f;       // 딜레이 타이머
     private bool isInCooldown = false;      // 딜레이 상태 플래그
 
+    //상태 참조용 외부 컴포넌트
+    private PlayerStamina playerStamina;    // 탈진 상태 확인용
+    private PlayerDamaged playerDamaged;    // 포션 사용 중 여부 확인용
+
     private void Awake()
     {
         animator = GetComponent<Animator>();            // Animator 할당
@@ -25,6 +29,10 @@ public class AnimatorManager : MonoBehaviour
 
         // UpperBodyLayer 인덱스 찾기
         upperBodyLayerIndex = animator.GetLayerIndex("UpperBodyLayer");
+
+        // 상태 확인용 컴포넌트 할당
+        playerStamina = GetComponent<PlayerStamina>();
+        playerDamaged = GetComponent<PlayerDamaged>();
     }
 
     private void Update()
@@ -47,6 +55,14 @@ public class AnimatorManager : MonoBehaviour
 
     public void PlayAttackAnimation()
     {
+        //외부 상태 차단: 탈진 or 포션 사용 중일 경우 공격 금지
+        if ((playerStamina != null && playerStamina.isForcedWalk) ||
+            (playerDamaged != null && playerDamaged.isHealing))
+        {
+            Debug.Log("공격 차단됨: 탈진 상태 또는 포션 사용 중");
+            return;
+        }
+
         if (IsAttacking || isInCooldown)
         {
             // 이미 공격 중이거나 딜레이 중이면 공격 입력 무시
@@ -90,7 +106,6 @@ public class AnimatorManager : MonoBehaviour
 
         // 현재 프레임에서 애니메이션 정지
         animator.speed = 0f;
-
     }
 
     // 공격 애니메이션 종료 처리 (StateMachineBehaviour 또는 이벤트에서 호출됨)
