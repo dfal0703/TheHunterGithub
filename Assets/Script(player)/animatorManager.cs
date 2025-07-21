@@ -8,6 +8,8 @@ public class AnimatorManager : MonoBehaviour
     int vertical;           // "Vertical" 해시
 
     public bool IsAttacking = false;
+    public bool IsDamaged = false; // 피격 상태
+
     public InputManager inputManager; // 반드시 연결 필요
 
     int upperBodyLayerIndex = -1; // UpperBodyLayer 인덱스 저장용
@@ -33,6 +35,7 @@ public class AnimatorManager : MonoBehaviour
         // 상태 확인용 컴포넌트 할당
         playerStamina = GetComponent<PlayerStamina>();
         playerDamaged = GetComponent<PlayerDamaged>();
+
     }
 
     private void Update()
@@ -55,6 +58,7 @@ public class AnimatorManager : MonoBehaviour
 
     public void PlayAttackAnimation()
     {
+
         //외부 상태 차단: 탈진 or 포션 사용 중일 경우 공격 금지
         if ((playerStamina != null && playerStamina.isForcedWalk) ||
             (playerDamaged != null && playerDamaged.isHealing))
@@ -196,4 +200,26 @@ public class AnimatorManager : MonoBehaviour
     {
         return isInCooldown;
     }
+    public void PlayDamageAnimation()
+    {
+        animator.SetTrigger("Hit"); // 애니메이터에서 피격 애니메이션 재생
+        Debug.Log("피격 애니메이션 트리거 실행됨");
+    }
+    public void OnDamageStart()
+    {
+        IsDamaged = true;
+
+        if (upperBodyLayerIndex != -1)
+            animator.SetLayerWeight(upperBodyLayerIndex, 0f); // 상체 레이어 끄기
+    }
+
+    // 피격 애니메이션 종료 시 호출
+    public void OnDamageEnd()
+    {
+        IsDamaged = false;
+
+        if (upperBodyLayerIndex != -1)
+            animator.SetLayerWeight(upperBodyLayerIndex, 1f); // 상체 레이어 복구
+    }
+
 }

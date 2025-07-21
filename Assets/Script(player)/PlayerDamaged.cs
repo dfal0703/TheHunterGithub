@@ -4,12 +4,13 @@ using TMPro;             // TMP 텍스트 사용 위해 필요
 using System.Collections;
 
 public class PlayerDamaged : MonoBehaviour
-    //실제로는 hp 관련 코드가 모두 들어가 있습니다. 포션 포함.
+//실제로는 hp 관련 코드가 모두 들어가 있습니다. 포션 포함.
 {
     public int maxHp = 100;               // 플레이어 최대 체력
     public int hp = 100;                  // 플레이어의 체력
-    public bool isAttacked = false;       // 피격 플래그
-    private float damageCooldown = 1.0f;  // 무적 시간
+    public bool isDamaged = false;       // 피격 플래그
+    private bool canBeDamaged = true;       // 무적 시간 체크용
+    private float damageCooldown = 2.0f;  // 무적 시간
     private float currentCooldown = 0f;   // 현재 무적 쿨다운 시간
 
     public Slider hpBar;                  // HP바 슬라이더 연결용
@@ -19,10 +20,11 @@ public class PlayerDamaged : MonoBehaviour
     private int healAmount = 20;          // 포션 1개당 회복량
     public bool isHealing = false;       // 회복 중인지 여부
 
+
     public string currentItemName = "Potion";  // 현재 선택된 아이템 이름
     public TextMeshProUGUI itemNameText;       // 현재 아이템 이름 표시 UI
 
-    public AnimatorManager animatorManager;    // AnimatorManager 참조 (애니메이션 강제 제어용)
+    [SerializeField] private AnimatorManager animatorManager;
     private PlayerLocomotion playerLocomotion; // 추가
 
     void Start()
@@ -39,19 +41,28 @@ public class PlayerDamaged : MonoBehaviour
         UpdatePotionUI();
         UpdateItemNameUI();
     }
+
+
     void Update()
     {
         // 피격 상태 감지
-        if (isAttacked && currentCooldown <= 0f)
+        if (isDamaged && currentCooldown <= 0f)
         {
             TakeDamage(10);             // 10만큼 데미지
             currentCooldown = damageCooldown;
-            isAttacked = false;
+            isDamaged = false;
         }//의미없는 코드. 일단 유지
 
         // 쿨다운 시간 감소
         if (currentCooldown > 0f)
             currentCooldown -= Time.deltaTime;
+
+        // 피격 상태면 행동 제한
+        if (isDamaged)
+        {
+            // 포션 사용, 공격, 이동 모두 차단
+            return;
+        }
 
         // E키로 포션 사용
         if (Input.GetKeyDown(KeyCode.E))
@@ -60,6 +71,13 @@ public class PlayerDamaged : MonoBehaviour
 
     public void TakeDamage(int amount)
     {
+        if (!canBeDamaged)
+        {
+            Debug.Log("무적 시간 중 - 데미지 무시됨");
+            return;
+        }
+        canBeDamaged = false; // 무적 시간 진입
+
         hp -= amount;
         if (hp < 0) hp = 0;
 
@@ -68,10 +86,23 @@ public class PlayerDamaged : MonoBehaviour
 
         Debug.Log($"플레이어 피격! 현재 HP: {hp}");
 
+
+        // 애니메이션 트리거 실행
+        if (animatorManager != null)
+        {
+            animatorManager.PlayDamageAnimation(); // 여기를 새로 추가
+        }
+
         if (hp <= 0)
             Die();
+        StartCoroutine(DamageCooldown());
     }
 
+    IEnumerator DamageCooldown()
+    {
+        yield return new WaitForSeconds(damageCooldown);
+        canBeDamaged = true;
+    }
     void UsePotion()
     {
         if (potionCount > 0 && hp < maxHp && !isHealing)
@@ -137,5 +168,25 @@ public class PlayerDamaged : MonoBehaviour
     {
         Debug.Log("플레이어 사망!");
         // 게임 오버 처리 등 추가 가능
+    }
+
+    // 애니메이션 이벤트에서 호출 (피격 애니메이션 시작 시점)
+    public void OnDamageAnimationStart()
+    {
+        isDamaged = true;
+        Debug.Log("피격 애니메이션 시작, 동작 제한 시작");
+
+        if (animatorManager != null)
+            animatorManager.OnDamageStart(); // UpperBodyLayer 끄기
+    }
+
+    // 애니메이션 이벤트에서 호출 (피격 애니메이션 종료 시점)
+    public void OnDamageAnimationEnd()
+    {
+        isDamaged = false;
+        Debug.Log("피격 애니메이션 종료, 동작 제한 해제");
+
+        if (animatorManager != null)
+            animatorManager.OnDamageEnd(); // UpperBodyLayer 복구
     }
 }
