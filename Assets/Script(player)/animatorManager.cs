@@ -205,8 +205,26 @@ public class AnimatorManager : MonoBehaviour
     }
     public void PlayDamageAnimation()
     {
+        if (IsAttacking || IsInCooldown())
+        {
+            Debug.Log("공격 중 피격 발생: 공격 상태 리셋");
+            ResetAttackState(); // 아래처럼 정의
+        }
+
         animator.SetTrigger("Hit"); // 애니메이터에서 피격 애니메이션 재생
         Debug.Log("피격 애니메이션 트리거 실행됨");
+    }
+
+    public void ResetAttackState()
+    {
+        IsAttacking = false;
+        isInCooldown = false;
+        animator.ResetTrigger("AttackTrigger");
+        animator.SetBool("IsAttacking", false);
+        animator.SetLayerWeight(0, 0f);
+        animator.SetLayerWeight(1, 0f);
+
+        animator.speed = 1f; // 혹시 멈춰있는 상태일 수도 있으므로 복구
     }
     public void OnDamageStart()
     {

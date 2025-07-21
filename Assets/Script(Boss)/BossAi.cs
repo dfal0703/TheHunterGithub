@@ -124,7 +124,7 @@ public class BossAi : MonoBehaviour
                           //", 뒤쪽 기준 오차 = " + angleFromBack.ToString("F1"));
 
                 // 후방 기준 좌측 15도 ~ 우측 90도 범위 판정
-                if (distance <= 9f && angleFromBack >= -180f && angleFromBack <= 15f)
+                if (distance <= 9f && angleFromBack >= -170f && angleFromBack <= 15f)
                 {
                     //Debug.Log("꼬리 공격 조건 충족. 꼬리 공격 실행");
 

@@ -41,7 +41,7 @@ public class PlayerLocomotion : MonoBehaviour
     {
         if (animatorManager != null && animatorManager.IsDamaged)
         {
-            Debug.Log("피격 중: 이동 제한 중"); // 이게 안 뜨면 위에서 걸림
+            Debug.Log("피격 중: 이동 제한 중"); 
             return;
         }
 
