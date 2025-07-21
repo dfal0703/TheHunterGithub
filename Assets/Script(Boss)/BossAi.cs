@@ -72,7 +72,19 @@ public class BossAi : MonoBehaviour
         Animator animator = GetComponent<Animator>();
         animator.SetTrigger("Scream");
         //Debug.Log("Scream 애니메이션 실행");
-        //Debug.Log("포효 피격. 경직 판정 추가 예정");
+        if (player != null)
+        {
+            PlayerDamaged pd = player.GetComponent<PlayerDamaged>();
+            if (pd == null) pd = player.GetComponentInParent<PlayerDamaged>();
+            if (pd == null) pd = player.GetComponentInChildren<PlayerDamaged>();
+
+            if (pd != null)
+            {
+                yield return new WaitForSeconds(0.5f);
+                pd.TakeDamage(0);
+                Debug.Log("보스 포효 - 플레이어에게 0 데미지 피격 판정");
+            }
+        }
 
         yield return new WaitForSeconds(4f);
 
@@ -98,6 +110,19 @@ public class BossAi : MonoBehaviour
             {
                 //Debug.Log("공중 공격 확률 성공. 점프 착지 공격 실행");
                 isAttacking = true;
+                if (player != null)
+                {
+                    PlayerDamaged pd = player.GetComponent<PlayerDamaged>();
+                    if (pd == null) pd = player.GetComponentInParent<PlayerDamaged>();
+                    if (pd == null) pd = player.GetComponentInChildren<PlayerDamaged>();
+
+                    if (pd != null)
+                    {
+                        yield return new WaitForSeconds(2.8f);
+                        pd.TakeDamage(0);
+                        Debug.Log("보스 포효 - 플레이어에게 0 데미지 피격 판정");
+                    }
+                }
                 aerialAttack.TriggerAerialPattern();
 
                 // 점프 공격 종료까지 대기

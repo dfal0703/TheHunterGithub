@@ -40,9 +40,8 @@ public class BossAerialAttack : MonoBehaviour
         animator.SetTrigger("TriggerAerialAttack");
         //Debug.Log("Aerial Scream 시작");
 
-        screamEnded = false;
         yield return new WaitUntil(() => screamEnded);
-
+        
         // 2. TakeOff 애니메이션 상태 진입
         animator.SetInteger("State", 1);
         //Debug.Log("TakeOff 애니메이션 상태 진입");
