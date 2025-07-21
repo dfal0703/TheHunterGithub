@@ -220,7 +220,7 @@ public class AnimatorManager : MonoBehaviour
     public void OnDamageEnd()
     {
         IsDamaged = false;
-        
+
         if (upperBodyLayerIndex != -1)
             animator.SetLayerWeight(upperBodyLayerIndex, 1f); // 상체 레이어 복구
     }

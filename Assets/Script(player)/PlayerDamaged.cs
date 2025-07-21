@@ -1,6 +1,6 @@
 using UnityEngine;
-using UnityEngine.UI;
-using TMPro;
+using UnityEngine.UI;    // UI 컴포넌트 사용 위해 필요
+using TMPro;             // TMP 텍스트 사용 위해 필요
 using System.Collections;
 
 public class PlayerDamaged : MonoBehaviour
@@ -19,6 +19,7 @@ public class PlayerDamaged : MonoBehaviour
     public TextMeshProUGUI potionText;   // UI에 표시할 포션 개수 텍스트
     private int healAmount = 20;          // 포션 1개당 회복량
     public bool isHealing = false;       // 회복 중인지 여부
+
 
     public string currentItemName = "Potion";  // 현재 선택된 아이템 이름
     public TextMeshProUGUI itemNameText;       // 현재 아이템 이름 표시 UI
@@ -40,6 +41,7 @@ public class PlayerDamaged : MonoBehaviour
         UpdatePotionUI();
         UpdateItemNameUI();
     }
+
 
     void Update()
     {
@@ -84,6 +86,7 @@ public class PlayerDamaged : MonoBehaviour
             hpBar.value = hp;          // 슬라이더 값 업데이트
 
         Debug.Log($"플레이어 피격! 현재 HP: {hp}");
+
 
         // 애니메이션 트리거 실행
         if (animatorManager != null)

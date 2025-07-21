@@ -20,13 +20,7 @@ public class PlayerLocomotion : MonoBehaviour
 
     public PlayerDamaged playerDamaged; // 포션 회복 중 상태 체크용
     private AnimatorManager animatorManager; // 공격 중 체크용
-    Animator animator;  // 추가
 
-    void Start()
-    {
-        animator = GetComponent<Animator>(); // Animator 컴포넌트 할당
-        // 기존 Start 내용...
-    }
     private void Awake()
     {
         inputManager = GetComponent<InputManager>();
@@ -101,12 +95,12 @@ public class PlayerLocomotion : MonoBehaviour
 
     private void HandleRotation()
     {
+        var animatorManager = GetComponent<AnimatorManager>();
         if (playerDamaged != null && playerDamaged.isDamaged)
         {
             Debug.Log("피격 중: 회전 제한 중"); // 로그 추가
-                                        // 피격 중 회전 제한 (playerlocomotion에서만 제한)
+            // 피격 중 회전 제한 (playerlocomotion에서만 제한)
             return;
-            var animatorManager = GetComponent<AnimatorManager>();
         }
 
         // 공격 중 또는 딜레이 중에는 회전 금지
