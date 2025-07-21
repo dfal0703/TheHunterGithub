@@ -3902,14 +3902,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   maxHp: 100
   hp: 100
-  isAttacked: 0
+  isDamaged: 0
   hpBar: {fileID: 946787509}
   potionCount: 5
   potionText: {fileID: 1262499291}
   isHealing: 0
   currentItemName: Potion
   itemNameText: {fileID: 203430092}
-  animatorManager: {fileID: 0}
+  animatorManager: {fileID: 1848434975}
 --- !u!114 &1848434975
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3923,6 +3923,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   IsAttacking: 0
+  IsDamaged: 0
   inputManager: {fileID: 0}
 --- !u!114 &1848434976
 MonoBehaviour:
@@ -3941,6 +3942,7 @@ MonoBehaviour:
   runningSpeed: 5
   sprintingSpeed: 7
   rotationSpeed: 15
+  playerDamaged: {fileID: 0}
 --- !u!114 &1848434977
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4295,6 +4297,7 @@ MonoBehaviour:
   runningSpeed: 5
   sprintingSpeed: 7
   rotationSpeed: 15
+  playerDamaged: {fileID: 0}
 --- !u!114 &2045757261
 MonoBehaviour:
   m_ObjectHideFlags: 0
