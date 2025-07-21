@@ -8,7 +8,7 @@ public class PlayerDamaged : MonoBehaviour
 {
     public int maxHp = 100;               // 플레이어 최대 체력
     public int hp = 100;                  // 플레이어의 체력
-    public bool isDamaged = false;       // 피격 플래그
+    public bool isDamaged = false;       // 피격 플래그(거의 사용 안하니. 사용시 주의)
     private bool canBeDamaged = true;       // 무적 시간 체크용
     private float damageCooldown = 2.0f;  // 무적 시간
     private float currentCooldown = 0f;   // 현재 무적 쿨다운 시간

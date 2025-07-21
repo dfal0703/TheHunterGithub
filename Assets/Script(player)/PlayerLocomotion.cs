@@ -39,10 +39,7 @@ public class PlayerLocomotion : MonoBehaviour
 
     private void HandleMovement()
     {
-        if (playerDamaged == null)
-            Debug.LogWarning("playerDamaged is null in PlayerLocomotion!");
-
-        if (playerDamaged != null && playerDamaged.isDamaged)
+        if (animatorManager != null && animatorManager.IsDamaged)
         {
             Debug.Log("피격 중: 이동 제한 중"); // 이게 안 뜨면 위에서 걸림
             return;
@@ -96,7 +93,7 @@ public class PlayerLocomotion : MonoBehaviour
     private void HandleRotation()
     {
         var animatorManager = GetComponent<AnimatorManager>();
-        if (playerDamaged != null && playerDamaged.isDamaged)
+        if (animatorManager != null && animatorManager.IsDamaged)
         {
             Debug.Log("피격 중: 회전 제한 중"); // 로그 추가
             // 피격 중 회전 제한 (playerlocomotion에서만 제한)
