@@ -18,7 +18,7 @@ public class PlayerLocomotion : MonoBehaviour
     public float sprintingSpeed = 7;
     public float rotationSpeed = 15;
 
-    private PlayerDamaged playerDamaged; // 포션 회복 중 상태 체크용
+    public PlayerDamaged playerDamaged; // 포션 회복 중 상태 체크용
     private AnimatorManager animatorManager; // 공격 중 체크용
 
     private void Awake()
@@ -39,6 +39,15 @@ public class PlayerLocomotion : MonoBehaviour
 
     private void HandleMovement()
     {
+        if (playerDamaged == null)
+            Debug.LogWarning("playerDamaged is null in PlayerLocomotion!");
+
+        if (playerDamaged != null && playerDamaged.isDamaged)
+        {
+            Debug.Log("피격 중: 이동 제한 중"); // 이게 안 뜨면 위에서 걸림
+            return;
+        }
+      
         // 공격 중이거나 딜레이 중이면 Root Motion 상태이므로 이동 막기
         if (animatorManager.IsAttacking || animatorManager.IsInCooldown())
         {
@@ -87,6 +96,12 @@ public class PlayerLocomotion : MonoBehaviour
     private void HandleRotation()
     {
         var animatorManager = GetComponent<AnimatorManager>();
+        if (playerDamaged != null && playerDamaged.isDamaged)
+        {
+            Debug.Log("피격 중: 회전 제한 중"); // 로그 추가
+            // 피격 중 회전 제한 (playerlocomotion에서만 제한)
+            return;
+        }
 
         // 공격 중 또는 딜레이 중에는 회전 금지
         if (animatorManager.IsAttacking || animatorManager.IsInCooldown())

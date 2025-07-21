@@ -71,6 +71,7 @@ public class PlayerDamaged : MonoBehaviour
 
     public void TakeDamage(int amount)
     {
+
         if (!canBeDamaged)
         {
             Debug.Log("무적 시간 중 - 데미지 무시됨");

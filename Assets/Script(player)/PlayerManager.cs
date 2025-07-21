@@ -9,12 +9,17 @@ public class PlayerManager : MonoBehaviour//플레이어 관련 관리
 	PlayerLocomotion playerLocomotion;
 
 
-	private void Awake()
+	void Awake()
 	{
 		inputManager = GetComponent<InputManager>();
 		cameraManager = FindAnyObjectByType<CameraManager>();
-			//duplicated 때문에 FindObjectOfType 대신 FindAnyObjectByType 사용
 		playerLocomotion = GetComponent<PlayerLocomotion>();
+
+		var playerDamaged = GetComponent<PlayerDamaged>();
+		if (playerLocomotion != null && playerDamaged != null)
+		{
+			playerLocomotion.playerDamaged = playerDamaged;
+		}
 	}
 
 	private void Update()

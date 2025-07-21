@@ -58,6 +58,9 @@ public class AnimatorManager : MonoBehaviour
 
     public void PlayAttackAnimation()
     {
+        // 피격 상태에 따라 공격 및 이동 막기
+        if (IsDamaged)
+            return;
 
         //외부 상태 차단: 탈진 or 포션 사용 중일 경우 공격 금지
         if ((playerStamina != null && playerStamina.isForcedWalk) ||
@@ -217,7 +220,7 @@ public class AnimatorManager : MonoBehaviour
     public void OnDamageEnd()
     {
         IsDamaged = false;
-
+        
         if (upperBodyLayerIndex != -1)
             animator.SetLayerWeight(upperBodyLayerIndex, 1f); // 상체 레이어 복구
     }
