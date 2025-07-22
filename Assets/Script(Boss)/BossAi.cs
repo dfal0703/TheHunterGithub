@@ -13,7 +13,7 @@ public class BossAi : MonoBehaviour
     public float waitBeforeStart = 2.5f;               // 시작 대기 시간
     public float waitAfterRotate = 0.1f;               // 회전 후 대기 시간
     public float waitAfterBasicAttack = 3.5f;          // 기본 공격 후 대기 시간
-    public float waitAfterDash = 5.0f;                 // 돌진 후 대기 시간
+    public float waitAfterDash = 6f;                 // 돌진 후 대기 시간
     public float waitAfterTailAttack = 4.0f;           // 꼬리 공격 후 대기 시간
 
     private bool isAttacking = false;
@@ -118,7 +118,7 @@ public class BossAi : MonoBehaviour
 
                     if (pd != null)
                     {
-                        yield return new WaitForSeconds(2.8f);
+                        yield return new WaitForSeconds(3.3f);
                         pd.TakeDamage(0);
                         Debug.Log("보스 포효 - 플레이어에게 0 데미지 피격 판정");
                     }

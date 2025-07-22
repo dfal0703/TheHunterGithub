@@ -6,7 +6,7 @@ public class BossAerialAttack : MonoBehaviour
     private Animator animator;
     private Rigidbody rb;
 
-    public float landDamageRadius = 18f;
+    public float landDamageRadius = 20f;
     public int landDamageAmount = 50;
 
     private bool isAttacking = false;

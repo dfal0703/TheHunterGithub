@@ -66,7 +66,7 @@ public class AnimatorManager : MonoBehaviour
         if ((playerStamina != null && playerStamina.isForcedWalk) ||
             (playerDamaged != null && playerDamaged.isHealing))
         {
-            Debug.Log("공격 차단됨: 탈진 상태 또는 포션 사용 중");
+            //Debug.Log("공격 차단됨: 탈진 상태 또는 포션 사용 중");
             return;
         }
 

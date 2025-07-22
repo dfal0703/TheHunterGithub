@@ -74,7 +74,7 @@ public class PlayerDamaged : MonoBehaviour
 
         if (!canBeDamaged)
         {
-            Debug.Log("무적 시간 중 - 데미지 무시됨");
+            //Debug.Log("무적 시간 중 - 데미지 무시됨");
             return;
         }
         canBeDamaged = false; // 무적 시간 진입
@@ -175,7 +175,7 @@ public class PlayerDamaged : MonoBehaviour
     public void OnDamageAnimationStart()
     {
         isDamaged = true;
-        Debug.Log("피격 애니메이션 시작, 동작 제한 시작");
+        //Debug.Log("피격 애니메이션 시작, 동작 제한 시작");
 
         if (animatorManager != null)
             animatorManager.OnDamageStart(); // UpperBodyLayer 끄기
@@ -185,7 +185,7 @@ public class PlayerDamaged : MonoBehaviour
     public void OnDamageAnimationEnd()
     {
         isDamaged = false;
-        Debug.Log("피격 애니메이션 종료, 동작 제한 해제");
+        //Debug.Log("피격 애니메이션 종료, 동작 제한 해제");
 
         if (animatorManager != null)
             animatorManager.OnDamageEnd(); // UpperBodyLayer 복구

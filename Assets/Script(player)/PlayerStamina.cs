@@ -75,7 +75,7 @@ public class PlayerStamina : MonoBehaviour
             // 스프린트 중 스테미나 감소
             if (isSprinting && currentStamina > 0f && !isForcedWalk)
             {
-                currentStamina -= staminaDrainRate * Time.deltaTime;
+                currentStamina -= staminaDrainRate* 1.3f * Time.deltaTime;
                 if (currentStamina < 0f)
                     currentStamina = 0f;
 
