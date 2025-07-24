@@ -123,7 +123,7 @@ public class BossAerialAttack : MonoBehaviour
                 if (pd != null)
                 {
                     pd.TakeDamage(landDamageAmount);
-                    Debug.Log("±¤¿ª ÂøÁö µ¥¹ÌÁö: " + landDamageAmount);
+                    //Debug.Log("±¤¿ª ÂøÁö µ¥¹ÌÁö: " + landDamageAmount);
                 }
             }
         }

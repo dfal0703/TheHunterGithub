@@ -43,6 +43,7 @@ public class PlayerStamina : MonoBehaviour
     {
         bool isSprinting = playerLocomotion.isSprinting;
         bool isHealing = playerDamaged != null && playerDamaged.isHealing;
+        bool isRolling = playerLocomotion != null && playerLocomotion.isRolling;
 
         // 공격 중이거나 포션 사용 중일 때 스프린트(스테미나 감소) 강제 중지
         if ((animatorManager != null && animatorManager.IsAttacking) || isHealing)
@@ -75,7 +76,7 @@ public class PlayerStamina : MonoBehaviour
             // 스프린트 중 스테미나 감소
             if (isSprinting && currentStamina > 0f && !isForcedWalk)
             {
-                currentStamina -= staminaDrainRate* 1.3f * Time.deltaTime;
+                currentStamina -= staminaDrainRate * 1.3f * Time.deltaTime;
                 if (currentStamina < 0f)
                     currentStamina = 0f;
 
@@ -83,14 +84,22 @@ public class PlayerStamina : MonoBehaviour
             }
             else
             {
-                // 회복 대기 시간 계산
-                recoveryTimer += Time.deltaTime;
-
-                if (recoveryTimer >= staminaRecoveryDelay && currentStamina < maxStamina)
+                // 구르기 중에도 회복 타이머 초기화 (회복 지연)
+                if (isRolling)
                 {
-                    currentStamina += staminaRecoveryRate * Time.deltaTime;
-                    if (currentStamina > maxStamina)
-                        currentStamina = maxStamina;
+                    recoveryTimer = 0f;
+                }
+                else
+                {
+                    // 회복 대기 시간 계산
+                    recoveryTimer += Time.deltaTime;
+
+                    if (recoveryTimer >= staminaRecoveryDelay && currentStamina < maxStamina)
+                    {
+                        currentStamina += staminaRecoveryRate * Time.deltaTime;
+                        if (currentStamina > maxStamina)
+                            currentStamina = maxStamina;
+                    }
                 }
             }
         }
@@ -108,4 +117,5 @@ public class PlayerStamina : MonoBehaviour
             animatorManager.UpdateAnimatorValues(h, v, isSprinting, isForcedWalk);
         }
     }
+
 }

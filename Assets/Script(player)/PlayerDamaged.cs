@@ -72,11 +72,18 @@ public class PlayerDamaged : MonoBehaviour
     public void TakeDamage(int amount)
     {
 
-        if (!canBeDamaged)
+        if (playerLocomotion != null && playerLocomotion.IsInvincible)
         {
-            //Debug.Log("무적 시간 중 - 데미지 무시됨");
+            Debug.Log("[TakeDamage] 구르기 무적 상태, 데미지 무시");
             return;
         }
+
+        if (!canBeDamaged)
+        {
+            Debug.Log("기본 무적 시간 중 - 데미지 무시됨");
+            return;
+        }
+
         canBeDamaged = false; // 무적 시간 진입
 
         hp -= amount;
@@ -87,7 +94,6 @@ public class PlayerDamaged : MonoBehaviour
 
         Debug.Log($"플레이어 피격! 현재 HP: {hp}");
 
-
         // 애니메이션 트리거 실행
         if (animatorManager != null)
         {
@@ -96,8 +102,10 @@ public class PlayerDamaged : MonoBehaviour
 
         if (hp <= 0)
             Die();
+
         StartCoroutine(DamageCooldown());
     }
+
 
     IEnumerator DamageCooldown()
     {
@@ -189,5 +197,19 @@ public class PlayerDamaged : MonoBehaviour
 
         if (animatorManager != null)
             animatorManager.OnDamageEnd(); // UpperBodyLayer 복구
+    }
+
+    // 구르기 중 무적 상태 적용
+    public void EnableInvincibility()
+    {
+        canBeDamaged = false;
+        Debug.Log("[PlayerDamaged] 구르기 무적 시작됨");
+    }
+
+    // 구르기 무적 종료
+    public void DisableInvincibility()
+    {
+        canBeDamaged = true;
+        Debug.Log("[PlayerDamaged] 구르기 무적 종료됨");
     }
 }

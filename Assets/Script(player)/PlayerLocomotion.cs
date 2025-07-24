@@ -1,6 +1,5 @@
 using UnityEngine;
 using System.Collections;
-using System.Collections.Generic;
 
 public class PlayerLocomotion : MonoBehaviour
 {
@@ -18,8 +17,17 @@ public class PlayerLocomotion : MonoBehaviour
     public float sprintingSpeed = 7.5f;
     public float rotationSpeed = 15;
 
-    public PlayerDamaged playerDamaged; // 포션 회복 중 상태 체크용
-    private AnimatorManager animatorManager; // 공격 중 체크용
+    public bool isRolling = false;            // 현재 구르기 중인지
+    private float rollCooldown = 1f;           // 구르기 쿨타임 (1초)
+    private float lastRollTime = -999f;        // 마지막 구르기 시간
+
+    public float rollStaminaCost = 20f;        // 구르기 스태미나 소모량
+    private bool isInvincible = false;          // 구르기 중 무적 상태
+    public bool IsInvincible => isInvincible;  // 외부 접근용 프로퍼티
+
+    public PlayerDamaged playerDamaged;        // 피격 및 회복 상태 체크용
+    private AnimatorManager animatorManager;   // 애니메이션 제어
+    private PlayerStamina playerStamina;       // 스태미나 관련
 
     private void Awake()
     {
@@ -27,12 +35,15 @@ public class PlayerLocomotion : MonoBehaviour
         playerRigidbody = GetComponent<Rigidbody>();
         cameraObject = Camera.main.transform;
 
-        playerDamaged = GetComponent<PlayerDamaged>(); // 할당
+        playerDamaged = GetComponent<PlayerDamaged>();
         animatorManager = GetComponent<AnimatorManager>();
+        playerStamina = GetComponent<PlayerStamina>();
     }
+
 
     public void HandleAllMovement()
     {
+        HandleRolling();    // 구르기 처리
         HandleMovement();
         HandleRotation();
     }
@@ -41,17 +52,24 @@ public class PlayerLocomotion : MonoBehaviour
     {
         if (animatorManager != null && animatorManager.IsDamaged)
         {
-            //Debug.Log("피격 중: 이동 제한 중"); 
+            // 피격 중: 이동 제한
             return;
         }
 
-        // 공격 중이거나 딜레이 중이면 Root Motion 상태이므로 이동 막기
+        // 공격 중 또는 딜레이 중 Root Motion 상태라 이동 불가
         if (animatorManager.IsAttacking || animatorManager.IsInCooldown())
         {
             isSprinting = false;
 
-            // Rigidbody 강제 정지 (미끄러짐 방지)
+            // Rigidbody 강제 정지(미끄러짐 방지)
             playerRigidbody.linearVelocity = Vector3.zero;
+            return;
+        }
+
+        // 구르기 중에는 이동 막기
+        if (isRolling)
+        {
+            // 이동 제어는 애니메이터 Root Motion에 맡기므로 직접 속도 변경 금지
             return;
         }
 
@@ -60,18 +78,15 @@ public class PlayerLocomotion : MonoBehaviour
         moveDirection.Normalize();
         moveDirection.y = 0;
 
-        float speed = walkingspeed; // 기본 속도는 걷기
+        float speed = walkingspeed; // 기본 걷기 속도
 
-        // 강제 걷기 상태 확인
-        PlayerStamina stamina = GetComponent<PlayerStamina>();
-        bool isForcedWalk = stamina != null && stamina.isForcedWalk;
+        // 강제 걷기 상태(탈진, 회복 중)
+        bool isForcedWalk = (playerStamina != null && playerStamina.isForcedWalk) ||
+                            (playerDamaged != null && playerDamaged.isHealing);
 
-        // 포션 회복 중인지 확인
-        bool isHealing = playerDamaged != null && playerDamaged.isHealing;
-
-        if (isForcedWalk || isHealing)
+        if (isForcedWalk)
         {
-            speed = walkingspeed; // 무조건 걷기 속도로 고정
+            speed = walkingspeed; // 걷기 고정
         }
         else if (isSprinting)
         {
@@ -83,30 +98,23 @@ public class PlayerLocomotion : MonoBehaviour
         }
 
         Vector3 movementVelocity = moveDirection * speed;
-
-        // y축 속도 유지 (중력 등)
-        movementVelocity.y = playerRigidbody.linearVelocity.y;
+        movementVelocity.y = playerRigidbody.linearVelocity.y; // y축 속도 유지
 
         playerRigidbody.linearVelocity = movementVelocity;
     }
 
     private void HandleRotation()
     {
-        var animatorManager = GetComponent<AnimatorManager>();
         if (animatorManager != null && animatorManager.IsDamaged)
         {
-            //Debug.Log("피격 중: 회전 제한 중"); // 로그 추가
-            // 피격 중 회전 제한 (playerlocomotion에서만 제한)
+            // 피격 중 회전 제한
             return;
         }
 
-        // 공격 중 또는 딜레이 중에는 회전 금지
         if (animatorManager.IsAttacking || animatorManager.IsInCooldown())
             return;
 
-        Vector3 targetDirection = Vector3.zero;
-
-        targetDirection = cameraObject.forward * inputManager.verticalInput;
+        Vector3 targetDirection = cameraObject.forward * inputManager.verticalInput;
         targetDirection += cameraObject.right * inputManager.horizontalInput;
         targetDirection.Normalize();
         targetDirection.y = 0;
@@ -118,5 +126,73 @@ public class PlayerLocomotion : MonoBehaviour
         Quaternion playerRotation = Quaternion.Slerp(transform.rotation, targetRotation, rotationSpeed * Time.deltaTime);
 
         transform.rotation = playerRotation;
+    }
+
+    public void HandleRollInput()
+    {
+        Debug.Log($"[HandleRollInput] isRolling: {isRolling}, lastRollTime: {lastRollTime}, Time.time: {Time.time}, rollCooldown: {rollCooldown}");
+
+        if (isRolling)
+        {
+            Debug.Log("[HandleRollInput] 이미 구르는 중입니다. 처리 중단.");
+            return;
+        }
+        if (Time.time - lastRollTime < rollCooldown)
+        {
+            Debug.Log("[HandleRollInput] 쿨타임 중입니다. 처리 중단.");
+            return;
+        }
+        if (playerStamina == null || playerStamina.currentStamina < rollStaminaCost)
+        {
+            Debug.Log("[HandleRollInput] 스태미나 부족으로 구르기 불가.");
+            return;
+        }
+        if (animatorManager.IsAttacking || playerDamaged.isHealing)
+        {
+            Debug.Log("[HandleRollInput] 공격 중 또는 회복 중이어서 구르기 불가.");
+            return;
+        }
+
+        Debug.Log("[HandleRollInput] 구르기 시작!");
+        StartInvincibility();
+        isRolling = true;
+        lastRollTime = Time.time;
+        playerStamina.currentStamina -= rollStaminaCost;
+
+        animatorManager.StartRoll();
+
+
+    }
+
+    private void HandleRolling()
+    {
+        if (inputManager.rollInput)
+        {
+            inputManager.rollInput = false;  // 입력 초기화
+            HandleRollInput();
+        }
+    }
+    public void StartInvincibility()
+    {
+        Debug.Log("[PlayerLocomotion] 구르기 무적 시작 이벤트 호출됨");
+        isInvincible = true;
+        if (playerDamaged != null)
+            playerDamaged.EnableInvincibility();
+    }
+
+    // 애니메이션 이벤트 함수 - 구르기 종료 시 반드시 호출
+    public void EndInvincibility()
+    {
+        Debug.Log("[PlayerLocomotion] 구르기 무적 종료 이벤트 호출됨");
+        if (playerDamaged != null)
+            playerDamaged.DisableInvincibility();
+    }
+
+    public void EndRoll()
+    {
+        Debug.Log("[PlayerLocomotion] 구르기 애니메이션 종료 이벤트 호출됨");
+        isInvincible = false;
+        isRolling = false;
+        animatorManager.EndRoll();
     }
 }

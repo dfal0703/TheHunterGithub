@@ -82,7 +82,7 @@ public class BossAi : MonoBehaviour
             {
                 yield return new WaitForSeconds(0.5f);
                 pd.TakeDamage(0);
-                Debug.Log("보스 포효 - 플레이어에게 0 데미지 피격 판정");
+               // Debug.Log("보스 포효 - 플레이어에게 0 데미지 피격 판정");
             }
         }
 
@@ -118,9 +118,9 @@ public class BossAi : MonoBehaviour
 
                     if (pd != null)
                     {
-                        yield return new WaitForSeconds(3.3f);
+                        yield return new WaitForSeconds(4.0f);
                         pd.TakeDamage(0);
-                        Debug.Log("보스 포효 - 플레이어에게 0 데미지 피격 판정");
+                        //Debug.Log("보스 포효 - 플레이어에게 0 데미지 피격 판정");
                     }
                 }
                 aerialAttack.TriggerAerialPattern();

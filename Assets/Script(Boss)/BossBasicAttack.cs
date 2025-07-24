@@ -70,7 +70,7 @@ public class BossBasicAttack : MonoBehaviour
             if (pd != null)
             {
                 pd.TakeDamage(10);
-                Debug.Log("기본공격 적중. 플레이어에게 10 데미지");
+                //Debug.Log("기본공격 적중. 플레이어에게 10 데미지");
                 hasHit = true; // 한 번만 공격
             }
         }

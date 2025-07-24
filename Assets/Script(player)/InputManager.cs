@@ -21,6 +21,8 @@ public class InputManager : MonoBehaviour // input 시스템 관련 관리.
     public bool b_Input;          //달리기 액션 맵 "B"
     public bool attackInput;
 
+    public bool rollInput;  // 구르기 입력 여부
+
     private PlayerStamina playerStamina;
     private PlayerDamaged playerDamaged;
 
@@ -44,10 +46,12 @@ public class InputManager : MonoBehaviour // input 시스템 관련 관리.
             playerControls.PlayerActions.B.performed += i => b_Input = true;  //달리기 실행
             playerControls.PlayerActions.B.canceled += i => b_Input = false;  //달리기 정지
 
-            // 추가: 좌클릭 입력 (마우스 좌클릭 또는 조작키 매핑)
+            // 좌클릭 입력 (마우스 좌클릭 또는 조작키 매핑)
             playerControls.PlayerActions.Attack.performed += i => attackInput = true;
-        }
 
+            // 구르기 입력 (예: 스페이스바)
+            playerControls.PlayerActions.Roll.performed += ctx => rollInput = true;
+        }
         playerControls.Enable();
     }
 
@@ -81,8 +85,7 @@ public class InputManager : MonoBehaviour // input 시스템 관련 관리.
         HandleMovementInput();
         HandleSprintingInput();
         HandleAttackInput();
-        //HandleJumpingInput
-        //HandleActionInput
+        HandleRollingInput();   // 구르기 입력 처리 추가
     }
 
     private void HandleMovementInput()
@@ -147,6 +150,18 @@ public class InputManager : MonoBehaviour // input 시스템 관련 관리.
         if (animatorManager != null && !animatorManager.IsAttacking)
         {
             animatorManager.PlayAttackAnimation();
+        }
+    }
+
+    private void HandleRollingInput()
+    {
+        if (rollInput)
+        {
+            rollInput = false;  // 입력 초기화
+            if (playerLocomotion != null)
+            {
+                playerLocomotion.HandleRollInput();
+            }
         }
     }
 }

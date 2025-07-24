@@ -2181,6 +2181,16 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 9100000, guid: b3ee4ededd8752643b58e3276d94103b, type: 2}
     - target: {fileID: 7929906376812067818, guid: e625906aa3584f2438cf119f0cd401a9, type: 3}
+      propertyPath: m_WarningMessage
+      value: "\nBinding warning: Some generic clip(s) animate transforms that are
+        already bound by a Humanoid avatar. These transforms can only be changed
+        by Humanoid clips.\n\tTransform 'B-thigh.L'\n\tTransform 'B-shin.L'\n\tTransform
+        'B-thigh.L'\n\tTransform 'B-spine'\n\tTransform 'B-thigh.R'\n\tTransform
+        'B-shin.R'\n\tTransform 'B-indexFinger02.L'\n\tTransform 'B-middleFinger03.R'\n\tTransform
+        'B-upperArm.L'\n\tTransform 'B-hand.L'\n\tand more ...\n\tFrom animation
+        clip 'Roll'"
+      objectReference: {fileID: 0}
+    - target: {fileID: 7929906376812067818, guid: e625906aa3584f2438cf119f0cd401a9, type: 3}
       propertyPath: m_ApplyRootMotion
       value: 1
       objectReference: {fileID: 0}
@@ -3938,7 +3948,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   IsAttacking: 0
   IsDamaged: 0
-  inputManager: {fileID: 0}
+  inputManager: {fileID: 1848434978}
 --- !u!114 &1848434976
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3956,7 +3966,9 @@ MonoBehaviour:
   runningSpeed: 5
   sprintingSpeed: 7.5
   rotationSpeed: 15
-  playerDamaged: {fileID: 0}
+  isRolling: 0
+  rollStaminaCost: 20
+  playerDamaged: {fileID: 1848434974}
 --- !u!114 &1848434977
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3990,6 +4002,7 @@ MonoBehaviour:
   horizontalInput: 0
   b_Input: 0
   attackInput: 0
+  rollInput: 0
 --- !u!114 &1848434980
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4311,6 +4324,8 @@ MonoBehaviour:
   runningSpeed: 5
   sprintingSpeed: 7
   rotationSpeed: 15
+  isRolling: 0
+  rollStaminaCost: 20
   playerDamaged: {fileID: 0}
 --- !u!114 &2045757261
 MonoBehaviour:
@@ -4345,6 +4360,7 @@ MonoBehaviour:
   horizontalInput: 0
   b_Input: 0
   attackInput: 0
+  rollInput: 0
 --- !u!54 &2045757263
 Rigidbody:
   m_ObjectHideFlags: 0
