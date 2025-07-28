@@ -4,22 +4,23 @@ using System.Collections;
 public class AnimatorManager : MonoBehaviour
 {
     Animator animator;      // Animator 컴포넌트 참조
-    int horizontal;         // "Horizontal" 해시
-    int vertical;           // "Vertical" 해시
+    int horizontal;         // "Horizontal" 파라미터 해시
+    int vertical;           // "Vertical" 파라미터 해시
 
-    public bool IsAttacking = false;
-    public bool IsDamaged = false; // 피격 상태
+    public bool IsAttacking = false;   // 공격 상태 플래그
+    public bool IsDamaged = false;     // 피격 상태 플래그
 
-    public InputManager inputManager; // 반드시 연결 필요
+    public InputManager inputManager;  // 입력 매니저 (반드시 연결 필요)
 
-    int upperBodyLayerIndex = -1; // UpperBodyLayer 인덱스 저장용
+    int upperBodyLayerIndex = -1;      // 상체 애니메이션 레이어 인덱스 저장용
 
-    private float attackCooldown = 0f;
-    private float cooldownTimer = 0f;
-    private bool isInCooldown = false;
+    private float attackCooldown = 0f;  // 공격 쿨타임
+    private float cooldownTimer = 0f;   // 쿨타임 경과 시간
+    private bool isInCooldown = false;  // 쿨타임 상태 플래그
 
-    private PlayerStamina playerStamina;  // 탈진 상태 확인용
-    private PlayerDamaged playerDamaged;  // 포션 사용 중 여부 확인용
+    private PlayerStamina playerStamina;  // 플레이어 스테미나 상태 확인용
+    private PlayerDamaged playerDamaged;  // 플레이어 피격 및 회복 상태 확인용
+    private PlayerLocomotion playerLocomotion;
 
     private void Awake()
     {
@@ -27,7 +28,7 @@ public class AnimatorManager : MonoBehaviour
         horizontal = Animator.StringToHash("Horizontal");
         vertical = Animator.StringToHash("Vertical");
 
-        upperBodyLayerIndex = animator.GetLayerIndex("UpperBodyLayer");
+        upperBodyLayerIndex = animator.GetLayerIndex("UpperBodyLayer"); // 레이어 인덱스 저장
 
         playerStamina = GetComponent<PlayerStamina>();
         playerDamaged = GetComponent<PlayerDamaged>();
@@ -35,29 +36,33 @@ public class AnimatorManager : MonoBehaviour
 
     private void Update()
     {
+        // 공격 쿨타임 타이머 관리
         if (isInCooldown)
         {
             cooldownTimer += Time.deltaTime;
 
             if (cooldownTimer >= attackCooldown)
             {
-                isInCooldown = false;
+                isInCooldown = false;      // 쿨타임 종료
                 cooldownTimer = 0f;
-                animator.speed = 1f;
+                animator.speed = 1f;       // 애니메이터 정상 속도 복구
             }
         }
     }
 
+    // 공격 애니메이션 재생 메서드
     public void PlayAttackAnimation()
     {
         if (IsDamaged)
             return;
 
+        // 탈진 상태나 회복 중이면 공격 불가
         if ((playerStamina != null && playerStamina.isForcedWalk) ||
             (playerDamaged != null && playerDamaged.isHealing))
             return;
 
-        if (IsAttacking || isInCooldown)
+        // 구르기 중이거나 공격 중이거나 쿨타임이면 공격 금지
+        if (IsAttacking || isInCooldown || (playerLocomotion != null && playerLocomotion.isRolling))
             return;
 
         IsAttacking = true;
@@ -70,44 +75,50 @@ public class AnimatorManager : MonoBehaviour
             animator.SetLayerWeight(upperBodyLayerIndex, 0f);
     }
 
+    // 공격 애니메이션 시작 시 호출 (애니메이션 이벤트 등)
     public void OnAttackAnimationStart()
     {
         PlayerSwordAttack sword = GetComponentInChildren<PlayerSwordAttack>();
         if (sword != null)
-            sword.StartAttack();
+            sword.StartAttack(); // 공격 시작 처리
     }
 
+    // 공격 애니메이션 종료 시 호출 (애니메이션 이벤트 등)
     public void OnAttackAnimationEnd()
     {
         PlayerSwordAttack sword = GetComponentInChildren<PlayerSwordAttack>();
         if (sword != null)
-            sword.EndAttack();
+            sword.EndAttack(); // 공격 종료 처리
 
         EndAttack();
 
-        isInCooldown = true;
+        isInCooldown = true;   // 쿨타임 시작
         cooldownTimer = 0f;
 
-        animator.speed = 0f;
+        animator.speed = 0f;   // 애니메이터 일시 정지 (딜레이 효과)
     }
 
+    // 공격 상태 종료 처리
     public void EndAttack()
     {
         IsAttacking = false;
         animator.SetBool("IsAttacking", false);
 
+        // 상체 레이어 가중치 복구
         if (upperBodyLayerIndex != -1)
             animator.SetLayerWeight(upperBodyLayerIndex, 1f);
     }
 
+    // 이동 입력값을 받아 애니메이터 파라미터에 적용하는 메서드
     public void UpdateAnimatorValues(float horizontalMovement, float verticalMovement, bool isSprinting, bool isForcedWalk = false)
     {
         if (IsAttacking || isInCooldown)
-            return;
+            return; // 공격 중 또는 쿨타임 중일 때 이동 애니메이션 변경 불가
 
         float snappedHorizontal;
         float snappedVertical;
 
+        // 입력값 스냅 처리 (0, ±0.5, ±1)
         if (horizontalMovement > 0 && horizontalMovement < 0.55f)
             snappedHorizontal = 0.5f;
         else if (horizontalMovement > 0.55f)
@@ -130,12 +141,14 @@ public class AnimatorManager : MonoBehaviour
         else
             snappedVertical = 0;
 
+        // 스프린트 상태일 때 수직 값 강제 설정
         if (isSprinting)
         {
             snappedHorizontal = horizontalMovement;
             snappedVertical = 2;
         }
 
+        // 탈진 상태일 때 수직 값 조정 (걷기 속도용)
         if (isForcedWalk)
         {
             if (Mathf.Approximately(verticalMovement, 0f) && Mathf.Approximately(horizontalMovement, 0f))
@@ -144,10 +157,12 @@ public class AnimatorManager : MonoBehaviour
                 snappedVertical = 0.5f;
         }
 
+        // 애니메이터에 값 세팅, 부드러운 보간 포함 (0.1초 감쇠)
         animator.SetFloat(horizontal, snappedHorizontal, 0.1f, Time.deltaTime);
         animator.SetFloat(vertical, snappedVertical, 0.1f, Time.deltaTime);
     }
 
+    // 공격 중 Root Motion 이동 처리 (애니메이터가 이동량을 직접 제어)
     void OnAnimatorMove()
     {
         if (!IsAttacking)
@@ -157,23 +172,25 @@ public class AnimatorManager : MonoBehaviour
             return;
 
         Vector3 deltaPosition = animator.deltaPosition;
-        deltaPosition.y = 0;
-        transform.position += deltaPosition;
+        deltaPosition.y = 0; // 수직 이동 무시
+        transform.position += deltaPosition; // 이동 적용
     }
 
     public bool IsInCooldown()
     {
-        return isInCooldown;
+        return isInCooldown; // 쿨타임 상태 반환
     }
 
+    // 피격 애니메이션 재생
     public void PlayDamageAnimation()
     {
         if (IsAttacking || IsInCooldown())
-            ResetAttackState();
+            ResetAttackState(); // 공격 상태 초기화 후 피격 처리
 
         animator.SetTrigger("Hit");
     }
 
+    // 공격 상태 초기화
     public void ResetAttackState()
     {
         IsAttacking = false;
@@ -182,30 +199,38 @@ public class AnimatorManager : MonoBehaviour
         animator.SetBool("IsAttacking", false);
         animator.SetLayerWeight(0, 0f);
         animator.SetLayerWeight(1, 0f);
-        animator.speed = 1f;
+        animator.speed = 1f; // 애니메이터 정상 속도 복구
     }
 
+    // 피격 시작 시 처리
     public void OnDamageStart()
     {
         IsDamaged = true;
 
         if (upperBodyLayerIndex != -1)
-            animator.SetLayerWeight(upperBodyLayerIndex, 0f);
+            animator.SetLayerWeight(upperBodyLayerIndex, 0f); // 상체 레이어 비활성화
     }
 
+    // 피격 종료 시 처리
     public void OnDamageEnd()
     {
         IsDamaged = false;
 
         if (upperBodyLayerIndex != -1)
-            animator.SetLayerWeight(upperBodyLayerIndex, 1f);
+            animator.SetLayerWeight(upperBodyLayerIndex, 1f); // 상체 레이어 복구
     }
 
-    // 구르기 시작 처리 (Trigger 기반)
+    // 구르기 시작 처리 (트리거 기반)
     public void StartRoll()
     {
+       
+        // 구르기 트리거 세팅
         animator.SetTrigger("RollTrigger");
 
+        // 부드러운 전환을 위해 CrossFade도 동시에 호출 (롤 애니메이션 이름 "Roll3")
+        //animator.CrossFade("Roll3", 0.1f);
+
+        // 구르기 중에는 상체 레이어 가중치 0으로 (상체 애니메이션 끄기)
         if (upperBodyLayerIndex != -1)
             animator.SetLayerWeight(upperBodyLayerIndex, 0f);
     }
@@ -213,7 +238,13 @@ public class AnimatorManager : MonoBehaviour
     // 구르기 종료 처리
     public void EndRoll()
     {
+        // 구르기 끝나면 상체 레이어 가중치 복구
         if (upperBodyLayerIndex != -1)
             animator.SetLayerWeight(upperBodyLayerIndex, 1f);
+    }
+    public void ForceInterruptRoll()
+    {
+        animator.ResetTrigger("Roll"); // 트리거 초기화
+        animator.Play("HumanM@Idle01"); // 상태 복구 (애니메이션 이름에 맞게 수정)
     }
 }
