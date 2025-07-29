@@ -226,8 +226,10 @@ public class AnimatorManager : MonoBehaviour
     {
         // 구르기 트리거 세팅
         animator.SetTrigger("RollTrigger");
+
+
         // 부드러운 전환을 위해 CrossFade도 동시에 호출 (롤 애니메이션 이름 "Roll3")
-        //animator.CrossFade("Roll3", 0.1f);
+        animator.CrossFade("Roll3", 0.1f);
 
         // 구르기 중에는 상체 레이어 가중치 0으로 (상체 애니메이션 끄기)
         if (upperBodyLayerIndex != -1)

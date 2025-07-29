@@ -3641,6 +3641,7 @@ MonoBehaviour:
   maxHp: 100
   hp: 100
   isDamaged: 0
+  canBeDamaged: 1
   hpBar: {fileID: 946787509}
   potionCount: 5
   potionText: {fileID: 1262499291}
@@ -3685,6 +3686,7 @@ MonoBehaviour:
   playerDamaged: {fileID: 1848434974}
   rollSpeed: 12
   rollDuration: 0.4
+  cancled: 0
 --- !u!114 &1848434977
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4045,6 +4047,7 @@ MonoBehaviour:
   playerDamaged: {fileID: 0}
   rollSpeed: 12
   rollDuration: 0.4
+  cancled: 0
 --- !u!114 &2045757261
 MonoBehaviour:
   m_ObjectHideFlags: 0

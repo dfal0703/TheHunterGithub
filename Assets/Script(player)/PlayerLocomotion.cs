@@ -33,7 +33,6 @@ public class PlayerLocomotion : MonoBehaviour
     private Vector3 rollVelocity;              // 구르기 방향 속도 저장
     public float rollSpeed = 12f;              // 구르기 이동 속도
     public float rollDuration = 0.4f;          // 구르기 유지 시간
-    public bool cancled = false;
 
     private void Awake()
     {
@@ -143,8 +142,7 @@ public class PlayerLocomotion : MonoBehaviour
 
     public void HandleRollInput()
     {
-        Debug.Log($"[HandleRollInput] isRolling: {isRolling}, lastRollTime: {lastRollTime}, Time.time: {Time.time}, rollCooldown: {rollCooldown}");
-        cancled = false;
+        //Debug.Log($"[HandleRollInput] isRolling: {isRolling}, lastRollTime: {lastRollTime}, Time.time: {Time.time}, rollCooldown: {rollCooldown}");
         if (isRolling)
         {
             //Debug.Log("[HandleRollInput] 이미 구르는 중입니다. 처리 중단.");
@@ -170,13 +168,6 @@ public class PlayerLocomotion : MonoBehaviour
             //Debug.Log("[HandleRollInput] 피격 중이므로 구르기 불가.");
             return;
         }
-        if (cancled == true)
-		{
-            //Debug.Log("[HandleRollInput] 구르기 취소됨");
-            CancelRollDueToDamage();
-            return;
-        }
-        
         //Debug.Log("[HandleRollInput] 구르기 시작!");
         animatorManager.StartRoll();
         
@@ -190,7 +181,7 @@ public class PlayerLocomotion : MonoBehaviour
 
     public void StartRollMovement()
     {
-        Debug.Log("[PlayerLocomotion] StartRollMovement 애니메이션 이벤트 호출됨");
+       // Debug.Log("[PlayerLocomotion] StartRollMovement 애니메이션 이벤트 호출됨");
         StartCoroutine(RollMovement());
     }
 
@@ -219,7 +210,7 @@ public class PlayerLocomotion : MonoBehaviour
 
     public void StartInvincibility()
     {
-        Debug.Log("[PlayerLocomotion] 구르기 무적 시작 이벤트 호출됨");
+        //Debug.Log("[PlayerLocomotion] 구르기 무적 시작 이벤트 호출됨");
         isInvincible = true;
         //if (playerDamaged != null)
             //playerDamaged.EnableInvincibility();
@@ -235,8 +226,8 @@ public class PlayerLocomotion : MonoBehaviour
     public void EndRolling()
     {
 
-        Debug.Log("[PlayerLocomotion] 구르기 애니메이션 종료 이벤트 호출됨");
-        isInvincible = false;
+        //Debug.Log("[PlayerLocomotion] 구르기 애니메이션 종료 이벤트 호출됨");
+        isInvincible = false;//EndInvincibility()
         isRolling = false;
 
         animatorManager.EndRoll();
@@ -244,12 +235,11 @@ public class PlayerLocomotion : MonoBehaviour
 
     public void CancelRollDueToDamage()
     {
-        Debug.Log("[PlayerLocomotion] 피격으로 인해 구르기 취소!");
+        //Debug.Log("[PlayerLocomotion] 피격으로 인해 구르기 취소!");
 
         isRolling = false;
         isInvincible = false;
         playerRigidbody.linearVelocity = Vector3.zero;
-        cancled = true;
 
         animatorManager.EndRoll();
         EndRolling();
