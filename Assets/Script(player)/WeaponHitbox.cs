@@ -15,8 +15,7 @@ public class WeaponHitbox : MonoBehaviour
 
     // 추가: 타격 사운드
     public AudioClip hitSoundClip;
-    private AudioSource audioSource; // 사운드 재생용 AudioSource
-
+    private AudioSource audioSource;                 // 사운드 재생용 AudioSource
 
     // 씬에 비활성화 상태로 존재하는 데미지 텍스트 오브젝트를 연결
     // 프리팹이 아닌 씬 오브젝트를 직접 연결하는 방식
@@ -27,6 +26,14 @@ public class WeaponHitbox : MonoBehaviour
         weaponCollider = GetComponent<Collider>();
         weaponCollider.isTrigger = true;
         weaponCollider.enabled = false;
+
+        // 추가: AudioSource 가져오기 (없으면 자동 추가)
+        audioSource = GetComponent<AudioSource>();
+        if (audioSource == null)
+        {
+            audioSource = gameObject.AddComponent<AudioSource>();
+            audioSource.playOnAwake = false;
+        }
     }
 
     private void Start()
@@ -49,19 +56,33 @@ public class WeaponHitbox : MonoBehaviour
                 int appliedDamage = isCritical ? 30 : damage;
                 boss.TakeDamage(appliedDamage);
                 hasDealtDamage = true;
+
                 // 타격 이펙트 생성
-                /*if (hitEffectPrefab != null)
+                if (hitEffectPrefab != null)
                 {
                     Vector3 hitPoint = other.ClosestPoint(transform.position);
-                    GameObject effect = Instantiate(hitEffectPrefab, hitPoint, Quaternion.identity);
-                    Destroy(effect, 1.5f); // 이펙트 자동 제거
+                    Vector3 direction = (hitPoint - transform.position).normalized;
+
+                    // 거리 보정: 콜라이더 표면에서 더 멀리 떨어뜨림
+                    Vector3 offsetPoint = hitPoint + direction * 0.3f;
+
+                    // 방향 보정: 슬래시 텍스처의 Y축이 앞이라면 Z축 보정
+                    Quaternion hitRotation = Quaternion.LookRotation(direction) * Quaternion.Euler(90f, 0f, 0f);
+
+                    GameObject effect = Instantiate(hitEffectPrefab, offsetPoint, hitRotation);
+                    Destroy(effect, 1.5f);
+
+                    // 디버그 시각화
+                    Debug.DrawRay(hitPoint, direction * 0.3f, Color.green, 1.5f);
+                    Debug.Log($"[이펙트 생성] hitPoint: {hitPoint}, direction: {direction}, offsetPoint: {offsetPoint}");
                 }
+
 
                 // 타격 사운드 재생
                 if (hitSoundClip != null && audioSource != null)
                 {
                     audioSource.PlayOneShot(hitSoundClip);
-                }*/
+                }
 
                 if (damageTextObject != null)
                 {
