@@ -23,7 +23,7 @@ public class PlayerLocomotion : MonoBehaviour
 
     public float rollStaminaCost = 20f;       // 구르기 스태미나 소모량
     private bool isInvincible = false;         // 구르기 중 무적 상태
-    public bool isPreparingToRoll = false;    // 입력 후 곧 구르기 시작될 상태
+
     public bool IsInvincible => isInvincible; // 외부 접근용 프로퍼티
 
     public PlayerDamaged playerDamaged;       // 피격 및 회복 상태 체크용
@@ -33,6 +33,7 @@ public class PlayerLocomotion : MonoBehaviour
     private Vector3 rollVelocity;              // 구르기 방향 속도 저장
     public float rollSpeed = 12f;              // 구르기 이동 속도
     public float rollDuration = 0.4f;          // 구르기 유지 시간
+    public bool cancled = false;
 
     private void Awake()
     {
@@ -56,7 +57,6 @@ public class PlayerLocomotion : MonoBehaviour
 
     public void HandleAllMovement()
     {
-        HandleRolling();    // 구르기 처리
         HandleMovement();
         HandleRotation();
     }
@@ -144,38 +144,40 @@ public class PlayerLocomotion : MonoBehaviour
     public void HandleRollInput()
     {
         Debug.Log($"[HandleRollInput] isRolling: {isRolling}, lastRollTime: {lastRollTime}, Time.time: {Time.time}, rollCooldown: {rollCooldown}");
-
+        cancled = false;
         if (isRolling)
         {
-            Debug.Log("[HandleRollInput] 이미 구르는 중입니다. 처리 중단.");
+            //Debug.Log("[HandleRollInput] 이미 구르는 중입니다. 처리 중단.");
             return;
         }
         if (Time.time - lastRollTime < rollCooldown)
         {
-            Debug.Log("[HandleRollInput] 쿨타임 중입니다. 처리 중단.");
+            //Debug.Log("[HandleRollInput] 쿨타임 중입니다. 처리 중단.");
             return;
         }
         if (playerStamina == null || playerStamina.currentStamina < rollStaminaCost)
         {
-            Debug.Log("[HandleRollInput] 스태미나 부족으로 구르기 불가.");
+            //Debug.Log("[HandleRollInput] 스태미나 부족으로 구르기 불가.");
             return;
         }
         if (animatorManager.IsAttacking || playerDamaged.isHealing || animatorManager.IsInCooldown())
         {
-            Debug.Log("[HandleRollInput] 공격 중 또는 회복 중, 또는 쿨타임 중 이어서 구르기 불가.");
+            //Debug.Log("[HandleRollInput] 공격 중 또는 회복 중, 또는 쿨타임 중 이어서 구르기 불가.");
             return;
         }
         if (animatorManager != null && animatorManager.IsDamaged)
         {
-            Debug.Log("[HandleRollInput] 피격 중이므로 구르기 불가.");
+            //Debug.Log("[HandleRollInput] 피격 중이므로 구르기 불가.");
             return;
         }
-        if (playerDamaged.canBeDamaged)
-        {
-            Debug.Log("[HandlerollInput] 피격 중이므로 구르기 불가.2");
+        if (cancled == true)
+		{
+            //Debug.Log("[HandleRollInput] 구르기 취소됨");
+            CancelRollDueToDamage();
             return;
         }
-        Debug.Log("[HandleRollInput] 구르기 시작!");
+        
+        //Debug.Log("[HandleRollInput] 구르기 시작!");
         animatorManager.StartRoll();
         
 
@@ -206,14 +208,14 @@ public class PlayerLocomotion : MonoBehaviour
         playerRigidbody.linearVelocity = Vector3.zero; // 구르기 후 정지
     }
 
-    private void HandleRolling()
+    /*private void HandleRolling()
     {
         if (inputManager.rollInput)
         {
             inputManager.rollInput = false;  // 입력 초기화
             HandleRollInput();
         }
-    }
+    }*/
 
     public void StartInvincibility()
     {
@@ -223,18 +225,20 @@ public class PlayerLocomotion : MonoBehaviour
             //playerDamaged.EnableInvincibility();
     }
 
-    public void EndInvincibility()
+    /*public void EndInvincibility()
     {
         Debug.Log("[PlayerLocomotion] 구르기 무적 종료 이벤트 호출됨");
         //if (playerDamaged != null)
             //playerDamaged.DisableInvincibility();
     }
-
-    public void EndRoll()
+    */
+    public void EndRolling()
     {
+
         Debug.Log("[PlayerLocomotion] 구르기 애니메이션 종료 이벤트 호출됨");
         isInvincible = false;
         isRolling = false;
+
         animatorManager.EndRoll();
     }
 
@@ -245,9 +249,15 @@ public class PlayerLocomotion : MonoBehaviour
         isRolling = false;
         isInvincible = false;
         playerRigidbody.linearVelocity = Vector3.zero;
+        cancled = true;
 
         animatorManager.EndRoll();
-        EndInvincibility();
-        animatorManager.ForceInterruptRoll();
+        EndRolling();
+
+        if (inputManager != null)
+        {
+            inputManager.BlockRollInput();  // **입력 차단 호출**
+        }
     }
+
 }

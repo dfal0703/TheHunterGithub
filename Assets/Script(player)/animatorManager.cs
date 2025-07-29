@@ -103,6 +103,7 @@ public class AnimatorManager : MonoBehaviour
     {
         IsAttacking = false;
         animator.SetBool("IsAttacking", false);
+        animator.ResetTrigger("AttackTrigger");
 
         // 상체 레이어 가중치 복구
         if (upperBodyLayerIndex != -1)
@@ -223,10 +224,8 @@ public class AnimatorManager : MonoBehaviour
     // 구르기 시작 처리 (트리거 기반)
     public void StartRoll()
     {
-       
         // 구르기 트리거 세팅
         animator.SetTrigger("RollTrigger");
-
         // 부드러운 전환을 위해 CrossFade도 동시에 호출 (롤 애니메이션 이름 "Roll3")
         //animator.CrossFade("Roll3", 0.1f);
 
@@ -238,13 +237,10 @@ public class AnimatorManager : MonoBehaviour
     // 구르기 종료 처리
     public void EndRoll()
     {
+        animator.ResetTrigger("RollTrigger");
         // 구르기 끝나면 상체 레이어 가중치 복구
         if (upperBodyLayerIndex != -1)
             animator.SetLayerWeight(upperBodyLayerIndex, 1f);
     }
-    public void ForceInterruptRoll()
-    {
-        animator.ResetTrigger("Roll"); // 트리거 초기화
-        animator.Play("HumanM@Idle01"); // 상태 복구 (애니메이션 이름에 맞게 수정)
-    }
+  
 }

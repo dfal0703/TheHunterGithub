@@ -22,6 +22,18 @@ public class InputManager : MonoBehaviour // input 시스템 관련 관리.
     public bool attackInput;
 
     public bool rollInput;  // 구르기 입력 여부
+    private bool blockRollInput = false;
+    private float blockTimer = 0f;
+    private const float blockDuration = 0.25f;  // 0.25초 입력 무시
+
+    // 구르기 입력 차단 메서드 (외부 호출용)
+    public void BlockRollInput()
+    {
+        rollInput = false;              // 즉시 false
+        blockRollInput = true;
+        blockTimer = blockDuration;
+    }
+
 
     private PlayerStamina playerStamina;
     private PlayerDamaged playerDamaged;
@@ -86,6 +98,15 @@ public class InputManager : MonoBehaviour // input 시스템 관련 관리.
         HandleSprintingInput();
         HandleAttackInput();
         HandleRollingInput();   // 구르기 입력 처리 추가
+
+        if (blockRollInput)
+        {
+            blockTimer -= Time.deltaTime;
+            if (blockTimer <= 0f)
+            {
+                blockRollInput = false;
+            }
+        }
     }
 
     private void HandleMovementInput()
@@ -155,13 +176,22 @@ public class InputManager : MonoBehaviour // input 시스템 관련 관리.
 
     private void HandleRollingInput()
     {
+        if (blockRollInput)
+        {
+            return; // 입력 차단 중이므로 무시
+        }
+
         if (rollInput)
         {
-            rollInput = false;  // 입력 초기화
+            rollInput = false;
+
             if (playerLocomotion != null)
             {
                 playerLocomotion.HandleRollInput();
             }
         }
     }
+
+
+ 
 }

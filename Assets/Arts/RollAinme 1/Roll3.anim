@@ -3966,8 +3966,8 @@ AnimationClip:
     floatParameter: 0
     intParameter: 0
     messageOptions: 0
-  - time: 0.85
-    functionName: EndRoll
+  - time: 0.1
+    functionName: StartInvincibility
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0
@@ -3975,6 +3975,13 @@ AnimationClip:
     messageOptions: 0
   - time: 0.85
     functionName: EndInvincibility
+    data: 
+    objectReferenceParameter: {fileID: 0}
+    floatParameter: 0
+    intParameter: 0
+    messageOptions: 0
+  - time: 0.85
+    functionName: EndRoll
     data: 
     objectReferenceParameter: {fileID: 0}
     floatParameter: 0

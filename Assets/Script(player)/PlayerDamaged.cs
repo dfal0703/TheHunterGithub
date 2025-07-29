@@ -10,7 +10,7 @@ public class PlayerDamaged : MonoBehaviour
     public int hp = 100;                  // 플레이어의 체력
     public bool isDamaged = false;       // 피격 플래그(거의 사용 안하니. 사용시 주의)
     public bool canBeDamaged = true;       // 무적 시간 체크용
-    private float damageCooldown = 2.0f;  // 무적 시간
+    private float damageCooldown = 2f;  // 무적 시간
     private float currentCooldown = 0f;   // 현재 무적 쿨다운 시간
 
     public Slider hpBar;                  // HP바 슬라이더 연결용
@@ -199,19 +199,5 @@ public class PlayerDamaged : MonoBehaviour
         if (animatorManager != null)
             animatorManager.OnDamageEnd(); // UpperBodyLayer 복구
     }
-
-    // 구르기 중 무적 상태 적용
-    /*public void EnableInvincibility()
-    {
-        canBeDamaged = false;
-        Debug.Log("[PlayerDamaged] 구르기 무적 시작됨");
-    }
-
-    // 구르기 무적 종료
-    public void DisableInvincibility()
-    {
-        canBeDamaged = true;
-        Debug.Log("[PlayerDamaged] 구르기 무적 종료됨");
-    }*/
 
 }
