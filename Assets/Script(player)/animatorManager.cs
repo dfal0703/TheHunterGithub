@@ -91,7 +91,7 @@ public class AnimatorManager : MonoBehaviour
             sword.EndAttack(); // 공격 종료 처리
 
         EndAttack();
-
+        animator.ResetTrigger("Hit");
         isInCooldown = true;   // 쿨타임 시작
         cooldownTimer = 0f;
 

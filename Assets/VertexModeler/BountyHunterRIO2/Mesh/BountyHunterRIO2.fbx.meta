@@ -1,5 +1,12 @@
 fileFormatVersion: 2
 guid: c207202fdaf327549a88f878a897e0ab
+AssetOrigin:
+  serializedVersion: 1
+  productId: 287264
+  packageName: Lowpoly BountyHunter RIO 2
+  packageVersion: 1.1
+  assetPath: Assets/VertexModeler/BountyHunterRIO2/Mesh/BountyHunterRIO2.fbx
+  uploadId: 693096
 ModelImporter:
   serializedVersion: 22200
   internalIDToNameTable: []
@@ -21,8 +28,6 @@ ModelImporter:
     optimizeGameObjects: 0
     removeConstantScaleCurves: 0
     motionNodeName: 
-    rigImportErrors: 
-    rigImportWarnings: 
     animationImportErrors: 
     animationImportWarnings: 
     animationRetargetingWarnings: 
@@ -59,7 +64,7 @@ ModelImporter:
     weldVertices: 1
     bakeAxisConversion: 0
     preserveHierarchy: 0
-    skinWeightsMode: 0
+    skinWeightsMode: 1
     maxBonesPerVertex: 4
     minBoneWeight: 0.001
     optimizeBones: 1
@@ -495,14 +500,6 @@ ModelImporter:
         value: {x: 0, y: 0, z: 0}
         length: 0
         modified: 0
-    - boneName: spine_03.x
-      humanName: UpperChest
-      limit:
-        min: {x: 0, y: 0, z: 0}
-        max: {x: 0, y: 0, z: 0}
-        value: {x: 0, y: 0, z: 0}
-        length: 0
-        modified: 0
     skeleton:
     - name: BountyHunterRIO2(Clone)
       parentName: 
@@ -577,8 +574,7 @@ ModelImporter:
     - name: leg_twist.r
       parentName: leg_stretch.r
       position: {x: 0.0000000140070915, y: 0.21029204, z: -0.000000021457671}
-      rotation: {x: -0.000000021546095, y: 0.00000003198979, z: 0.000000035390286,
-        w: 1}
+      rotation: {x: -0.000000021546095, y: 0.00000003198979, z: 0.000000035390286, w: 1}
       scale: {x: 1, y: 1, z: 0.99999994}
     - name: thigh_twist.r
       parentName: thigh_stretch.r
@@ -713,8 +709,7 @@ ModelImporter:
     - name: arm_twist.r
       parentName: arm_stretch.r
       position: {x: 0.0000000166893, y: -0.000000026226044, z: 0.000000007152557}
-      rotation: {x: 0.000000089406946, y: 0.00000029802317, z: -0.000000018626448,
-        w: 1}
+      rotation: {x: 0.000000089406946, y: 0.00000029802317, z: -0.000000018626448, w: 1}
       scale: {x: 1.0000002, y: 1.0000001, z: 1.0000001}
     - name: shoulder.l
       parentName: spine_03.x
@@ -819,8 +814,7 @@ ModelImporter:
     - name: arm_twist.l
       parentName: arm_stretch.l
       position: {x: -0.000000014305114, y: 0.00000008612871, z: -0.00000029563904}
-      rotation: {x: 0.000000089406946, y: -0.00000022351736, z: 0.000000018626448,
-        w: 1}
+      rotation: {x: 0.000000089406946, y: -0.00000022351736, z: 0.000000018626448, w: 1}
       scale: {x: 1.0000004, y: 1, z: 1.0000002}
     armTwist: 0.5
     foreArmTwist: 0.5
@@ -832,7 +826,7 @@ ModelImporter:
     globalScale: 1
     rootMotionBoneName: 
     hasTranslationDoF: 0
-    hasExtraRoot: 1
+    hasExtraRoot: 0
     skeletonHasParents: 1
   lastHumanDescriptionAvatarSource: {instanceID: 0}
   autoGenerateAvatarMappingIfUnspecified: 1
@@ -846,10 +840,3 @@ ModelImporter:
   userData: 
   assetBundleName: 
   assetBundleVariant: 
-AssetOrigin:
-  serializedVersion: 1
-  productId: 287264
-  packageName: Lowpoly BountyHunter RIO 2
-  packageVersion: 1.1
-  assetPath: Assets/VertexModeler/BountyHunterRIO2/Mesh/BountyHunterRIO2.fbx
-  uploadId: 693096

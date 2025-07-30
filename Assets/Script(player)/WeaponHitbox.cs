@@ -93,6 +93,16 @@ public class WeaponHitbox : MonoBehaviour
 
                     GameObject effect = Instantiate(hitEffectPrefab, offsetPoint, hitRotation);
 
+                    // 여기서 _StartTime 값을 전달
+                    var renderer = effect.GetComponentInChildren<Renderer>();
+                    if (renderer != null)
+                    {
+                        foreach (var mat in renderer.materials)
+                        {
+                            mat.SetFloat("_StartTime", Time.time);  // 생성 시점 시간 전달
+                        }
+                    }
+
                     Destroy(effect, 1.5f);
 
                     Debug.DrawRay(hitPoint, direction * 0.3f, Color.green, 1.5f);
@@ -117,19 +127,7 @@ public class WeaponHitbox : MonoBehaviour
                     GameObject spark = Instantiate(sparkEffectPrefab, sparkOffset, sparkRotation);
                     Destroy(spark, 1.2f);
                 }
-                if (sparkEffectPrefab != null)
-                {
-                    Vector3 hitPoint = other.ClosestPoint(transform.position);
-                    Vector3 direction = (hitPoint - transform.position).normalized;
-                    // 기본 오프셋: 무기 방향 반대쪽으로 살짝 이동
-                    Vector3 offsetPoint = hitPoint - direction * 0.4f;
-                    Vector3 sparkOffset = offsetPoint + Vector3.up * 0.1f;
-                    Quaternion sparkRotation = Quaternion.LookRotation(-direction) * Quaternion.Euler(0f, Random.Range(-30f, 30f), 0f);
 
-                    GameObject spark = Instantiate(sparkEffectPrefab, sparkOffset, sparkRotation);
-                    Debug.Log(" SparkEffect 생성됨");
-                    Destroy(spark, 1.2f);
-                }
 
 
 
