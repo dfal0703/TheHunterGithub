@@ -75,7 +75,7 @@ public class WeaponHitbox : MonoBehaviour
                     Vector3 offsetPoint = hitPoint - direction * 0.4f;
 
                     // 위쪽으로 약간 올리기
-                    offsetPoint += Vector3.up * 0.4f;
+                    offsetPoint += Vector3.up * 0.1f;
 
                     // 카메라 바깥쪽으로 살짝 밀기 (카메라 앞쪽에서 보이도록)
                     Vector3 camBack = -Camera.main.transform.forward.normalized;

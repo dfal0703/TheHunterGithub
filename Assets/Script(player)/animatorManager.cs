@@ -91,7 +91,7 @@ public class AnimatorManager : MonoBehaviour
             sword.EndAttack(); // 공격 종료 처리
 
         EndAttack();
-
+        animator.ResetTrigger("Hit");
         isInCooldown = true;   // 쿨타임 시작
         cooldownTimer = 0f;
 
@@ -216,7 +216,7 @@ public class AnimatorManager : MonoBehaviour
     public void OnDamageEnd()
     {
         IsDamaged = false;
-
+        animator.ResetTrigger("Hit");
         if (upperBodyLayerIndex != -1)
             animator.SetLayerWeight(upperBodyLayerIndex, 1f); // 상체 레이어 복구
     }
@@ -244,5 +244,10 @@ public class AnimatorManager : MonoBehaviour
         if (upperBodyLayerIndex != -1)
             animator.SetLayerWeight(upperBodyLayerIndex, 1f);
     }
-  
+
+
+    public void EffectEvent()
+    {
+
+    }
 }
