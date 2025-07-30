@@ -93,6 +93,18 @@ public class WeaponHitbox : MonoBehaviour
 
                     GameObject effect = Instantiate(hitEffectPrefab, offsetPoint, hitRotation);
 
+                    // 셰이더에 시작 시간 전달
+                    var renderer = effect.GetComponentInChildren<Renderer>();
+                    if (renderer != null)
+                    {
+                        foreach (var mat in renderer.materials)
+                        {
+                            mat.SetFloat("_StartTime", Time.time);
+                        }
+                    }
+
+                    Destroy(effect, 1.5f);
+
                     Destroy(effect, 1.5f);
 
                     Debug.DrawRay(hitPoint, direction * 0.3f, Color.green, 1.5f);

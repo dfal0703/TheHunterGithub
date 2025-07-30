@@ -5,6 +5,7 @@ Shader "Custom/SlashCutoff"
         _MainTex("Texture", 2D) = "white" {}
         _Color("Color Tint", Color) = (1,1,1,1)   
         _CutoffSpeed("Fade Speed", Float) = 0.3
+            _StartTime("Start Time", Float) = 0
     }
 
         SubShader
@@ -27,6 +28,8 @@ Shader "Custom/SlashCutoff"
                 sampler2D _MainTex;
                 float4 _MainTex_ST;
                 float _CutoffSpeed;
+                float _StartTime;               // 추가: C#에서 전달받은 시작 시간
+
 
                 struct appdata
                 {
@@ -47,9 +50,11 @@ Shader "Custom/SlashCutoff"
                     v2f o;
                     o.vertex = UnityObjectToClipPos(v.vertex);
 
-                    // UV 이동 (시간에 따라 위로 흐르게)
+                    float elapsedTime = _Time.y - _StartTime;    // 경과 시간 계산
+
+
                     float2 offsetUV = TRANSFORM_TEX(v.uv, _MainTex);
-                    offsetUV.y += _Time.y * _CutoffSpeed;  // Time.y 사용해서 천천히 이동
+                    offsetUV.y += elapsedTime * _CutoffSpeed;    // 생성 시점 기준으로 흐림 적용
                     o.uv = offsetUV;
                     return o;
                 }
@@ -58,8 +63,7 @@ Shader "Custom/SlashCutoff"
                 {
                     fixed4 col = tex2D(_MainTex, i.uv);
 
-                // 알파 컷오프 적용: A값이 낮은 픽셀은 제거
-                clip(col.a - 0.2);
+                clip(col.a - 0.3);    // 알파 컷오프
 
                 return col;
             }

@@ -100,7 +100,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 08fc9289ee476ea489fd7240d835b9e6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  lifetime: 0.6
+  lifetime: 1
 --- !u!114 &6956897894127312925
 MonoBehaviour:
   m_ObjectHideFlags: 0
