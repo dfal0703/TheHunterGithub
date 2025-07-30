@@ -2,15 +2,10 @@ using UnityEngine;
 
 public class AutoDestroy : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    public float lifetime = 0.6f; // 표시 시간
+
     void Start()
     {
-        
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
+        Destroy(gameObject, lifetime);
     }
 }
