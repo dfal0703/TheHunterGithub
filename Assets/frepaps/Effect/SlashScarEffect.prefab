@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 4651704603432419949}
   - component: {fileID: 5360930233840054778}
   - component: {fileID: 6659252991018740314}
+  - component: {fileID: 6956897894127312925}
   m_Layer: 0
   m_Name: SlashScarEffect
   m_TagString: Untagged
@@ -27,13 +28,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1469561520935218400}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: -0.17837282, w: 0.983963}
+  m_LocalRotation: {x: 0.30327258, y: 0.052951824, z: -0.1703457, w: 0.93605787}
   m_LocalPosition: {x: 509, y: 224.90082, z: 0}
   m_LocalScale: {x: 3, y: 5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -20.55}
+  m_LocalEulerAnglesHint: {x: 35.86, y: -0.296, z: -20.724}
 --- !u!33 &4651704603432419949
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -65,7 +66,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: d2a85616d349e9f49b540244d5fcaf83, type: 2}
+  - {fileID: 2100000, guid: abeede84a7597274db581dff61a089dd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -100,3 +101,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   lifetime: 0.6
+--- !u!114 &6956897894127312925
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1469561520935218400}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0cd233647aa2f594eb64a187d7493e42, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  fadeDuration: 1.5

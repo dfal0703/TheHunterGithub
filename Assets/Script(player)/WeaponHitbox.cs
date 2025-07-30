@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 [RequireComponent(typeof(Collider))]
@@ -21,6 +22,8 @@ public class WeaponHitbox : MonoBehaviour
     // 프리팹이 아닌 씬 오브젝트를 직접 연결하는 방식
     public GameObject damageTextObject;
 
+    public GameObject sparkEffectPrefab;    // 불똥
+
     private void Awake()
     {
         weaponCollider = GetComponent<Collider>();
@@ -41,7 +44,12 @@ public class WeaponHitbox : MonoBehaviour
         //Debug.Log($"WeaponHitbox Start 호출됨. damageTextObject: {(damageTextObject == null ? "NULL" : damageTextObject.name)}");
     }
 
-    private void OnTriggerEnter(Collider other)
+	private void Update()
+	{
+		
+	}
+
+	private void OnTriggerEnter(Collider other)
     {
         if (!isActive || hasDealtDamage)
             return;
@@ -63,19 +71,66 @@ public class WeaponHitbox : MonoBehaviour
                     Vector3 hitPoint = other.ClosestPoint(transform.position);
                     Vector3 direction = (hitPoint - transform.position).normalized;
 
-                    // 거리 보정: 콜라이더 표면에서 더 멀리 떨어뜨림
-                    Vector3 offsetPoint = hitPoint + direction * 0.3f;
+                    // 기본 오프셋: 무기 방향 반대쪽으로 살짝 이동
+                    Vector3 offsetPoint = hitPoint - direction * 0.4f;
 
-                    // 방향 보정: 슬래시 텍스처의 Y축이 앞이라면 Z축 보정
-                    Quaternion hitRotation = Quaternion.LookRotation(direction) * Quaternion.Euler(90f, 0f, 0f);
+                    // 위쪽으로 약간 올리기
+                    offsetPoint += Vector3.up * 0.4f;
+
+                    // 카메라 바깥쪽으로 살짝 밀기 (카메라 앞쪽에서 보이도록)
+                    Vector3 camBack = -Camera.main.transform.forward.normalized;
+                    offsetPoint += camBack * 0.6f;
+
+                    // 카메라 방향을 기준으로 회전 (정면으로 보이게)
+                    Quaternion baseRotation = Quaternion.LookRotation(Camera.main.transform.forward);
+
+                    float randomz = Random.Range(-20f, -80f);
+                    // 그 회전을 기준으로 x축으로 60도 틀기
+                    Quaternion Tilt = Quaternion.Euler(0f, 0f, randomz);
+
+                    // 최종 회전 = 먼저 정면 → 그 후 x축으로 기울이기
+                    Quaternion hitRotation = baseRotation * Tilt;
 
                     GameObject effect = Instantiate(hitEffectPrefab, offsetPoint, hitRotation);
+
                     Destroy(effect, 1.5f);
 
-                    // 디버그 시각화
                     Debug.DrawRay(hitPoint, direction * 0.3f, Color.green, 1.5f);
-                    Debug.Log($"[이펙트 생성] hitPoint: {hitPoint}, direction: {direction}, offsetPoint: {offsetPoint}");
+                    Debug.Log($"[이펙트 생성] hitPoint: {hitPoint}, offsetPoint: {offsetPoint}, camBack: {camBack}");
                 }
+
+                //  불똥
+                if (sparkEffectPrefab != null)
+                {
+                    Vector3 hitPoint = other.ClosestPoint(transform.position);
+                    Vector3 direction = (hitPoint - transform.position).normalized;
+                    // 기본 오프셋: 무기 방향 반대쪽으로 살짝 이동
+                    Vector3 offsetPoint = hitPoint - direction * 0.4f;
+
+                    // 카메라 바깥쪽으로 살짝 밀기 (카메라 앞쪽에서 보이도록)
+                    Vector3 camBack = -Camera.main.transform.forward.normalized;
+                    offsetPoint += camBack * 0.6f;
+
+                    Vector3 sparkOffset = offsetPoint + Vector3.up * 0.1f;
+
+                    Quaternion sparkRotation = Quaternion.LookRotation(-direction) * Quaternion.Euler(0f, Random.Range(-30f, 30f), 0f);
+                    GameObject spark = Instantiate(sparkEffectPrefab, sparkOffset, sparkRotation);
+                    Destroy(spark, 1.2f);
+                }
+                if (sparkEffectPrefab != null)
+                {
+                    Vector3 hitPoint = other.ClosestPoint(transform.position);
+                    Vector3 direction = (hitPoint - transform.position).normalized;
+                    // 기본 오프셋: 무기 방향 반대쪽으로 살짝 이동
+                    Vector3 offsetPoint = hitPoint - direction * 0.4f;
+                    Vector3 sparkOffset = offsetPoint + Vector3.up * 0.1f;
+                    Quaternion sparkRotation = Quaternion.LookRotation(-direction) * Quaternion.Euler(0f, Random.Range(-30f, 30f), 0f);
+
+                    GameObject spark = Instantiate(sparkEffectPrefab, sparkOffset, sparkRotation);
+                    Debug.Log(" SparkEffect 생성됨");
+                    Destroy(spark, 1.2f);
+                }
+
 
 
                 // 타격 사운드 재생
@@ -150,4 +205,9 @@ public class WeaponHitbox : MonoBehaviour
         hasDealtDamage = false;
         //Debug.Log("WeaponHitbox 비활성화됨.");
     }
+
+    public void EffectStart()
+	{
+
+	}
 }

@@ -245,4 +245,9 @@ public class AnimatorManager : MonoBehaviour
             animator.SetLayerWeight(upperBodyLayerIndex, 1f);
     }
   
+
+    public void EffectEvent()
+	{
+
+	}
 }
