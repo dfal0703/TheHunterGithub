@@ -671,9 +671,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   damage: 20
   targetTag: Monster
-  hitEffectPrefab: {fileID: 0}
+  hitEffectPrefab: {fileID: 1469561520935218400, guid: 606195804f64067499ee535571858c28, type: 3}
   hitSoundClip: {fileID: 0}
   damageTextObject: {fileID: 209761825}
+  sparkEffectPrefab: {fileID: 8685597085774390600, guid: f06552cfcd594bb4aa54fa20db9a5ccc, type: 3}
 --- !u!1 &330585543
 GameObject:
   m_ObjectHideFlags: 0
@@ -3686,7 +3687,6 @@ MonoBehaviour:
   playerDamaged: {fileID: 1848434974}
   rollSpeed: 12
   rollDuration: 0.4
-  cancled: 0
 --- !u!114 &1848434977
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4047,7 +4047,6 @@ MonoBehaviour:
   playerDamaged: {fileID: 0}
   rollSpeed: 12
   rollDuration: 0.4
-  cancled: 0
 --- !u!114 &2045757261
 MonoBehaviour:
   m_ObjectHideFlags: 0
