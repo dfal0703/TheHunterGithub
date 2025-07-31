@@ -129,20 +129,7 @@ public class WeaponHitbox : MonoBehaviour
                     GameObject spark = Instantiate(sparkEffectPrefab, sparkOffset, sparkRotation);
                     Destroy(spark, 1.2f);
                 }
-                if (sparkEffectPrefab != null)
-                {
-                    Vector3 hitPoint = other.ClosestPoint(transform.position);
-                    Vector3 direction = (hitPoint - transform.position).normalized;
-                    Vector3 offsetPoint = hitPoint - direction * 0.4f;
-                    offsetPoint += -Camera.main.transform.forward.normalized * 0.7f; // 카메라 방향 고려
-                    Vector3 sparkOffset = offsetPoint + Vector3.up * 0.1f;
-
-                    Quaternion sparkRotation = Quaternion.LookRotation(-direction) * Quaternion.Euler(0f, Random.Range(-30f, 30f), 0f);
-
-                    GameObject spark = Instantiate(sparkEffectPrefab, sparkOffset, sparkRotation);
-                    //Debug.Log(" SparkEffect 인스턴스 생성됨: " + spark.name);
-                    Destroy(spark, 1.2f);
-                }
+               
 
 
 
