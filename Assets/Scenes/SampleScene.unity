@@ -225,7 +225,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   animator: {fileID: 0}
-  dashSpeed: 20
+  dashSpeed: 25
   dashDuration: 0.7
   isDashing: 0
 --- !u!114 &73797498
