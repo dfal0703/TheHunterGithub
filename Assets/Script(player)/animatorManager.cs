@@ -200,10 +200,11 @@ public class AnimatorManager : MonoBehaviour
         OnAttackAnimationEnd();
         IsAttacking = false;
         isInCooldown = false;
+        IsDamaged = true;
         animator.ResetTrigger("AttackTrigger");
         animator.SetBool("IsAttacking", false);
         animator.SetLayerWeight(0, 0f);
-        animator.SetLayerWeight(1, 0f);
+        animator.SetLayerWeight(upperBodyLayerIndex, 0f);
         animator.speed = 1f; // 애니메이터 정상 속도 복구
     }
 
@@ -223,6 +224,7 @@ public class AnimatorManager : MonoBehaviour
         animator.ResetTrigger("Hit");
         if (upperBodyLayerIndex != -1)
             animator.SetLayerWeight(upperBodyLayerIndex, 1f); // 상체 레이어 복구
+        
     }
 
     // 구르기 시작 처리 (트리거 기반)

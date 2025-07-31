@@ -1977,6 +1977,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   damage: 20
   targetTag: Monster
+  isActive: 0
   hitEffectPrefab: {fileID: 1469561520935218400, guid: 606195804f64067499ee535571858c28, type: 3}
   hitSoundClip: {fileID: 0}
   damageTextObject: {fileID: 209761825}
@@ -2027,8 +2028,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.3372818, y: 1.138971, z: 0.15960242}
-  m_Center: {x: -0.0001648062, y: 1.015179, z: 0.000000007102627}
+  m_Size: {x: 0.3372818, y: 1.319632, z: 0.15960242}
+  m_Center: {x: -0.00016419038, y: 0.9248451, z: 0.00000067203445}
 --- !u!23 &671724136
 MeshRenderer:
   m_ObjectHideFlags: 0
