@@ -9,7 +9,7 @@ public class WeaponHitbox : MonoBehaviour
 
     private Collider weaponCollider;                 // 무기 콜라이더
     private bool hasDealtDamage = false;             // 한 번 데미지 처리 여부 체크
-    private bool isActive = false;                   // 공격 중 활성 상태
+    public bool isActive = false;                   // 공격 중 활성 상태
 
     // 추가: 타격 이펙트 프리팹
     public GameObject hitEffectPrefab;
@@ -121,7 +121,7 @@ public class WeaponHitbox : MonoBehaviour
 
                     // 카메라 바깥쪽으로 살짝 밀기 (카메라 앞쪽에서 보이도록)
                     Vector3 camBack = -Camera.main.transform.forward.normalized;
-                    offsetPoint += camBack * 0.6f;
+                    offsetPoint += camBack * 0.7f;
 
                     Vector3 sparkOffset = offsetPoint + Vector3.up * 0.1f;
 
@@ -133,13 +133,14 @@ public class WeaponHitbox : MonoBehaviour
                 {
                     Vector3 hitPoint = other.ClosestPoint(transform.position);
                     Vector3 direction = (hitPoint - transform.position).normalized;
-                    // 기본 오프셋: 무기 방향 반대쪽으로 살짝 이동
                     Vector3 offsetPoint = hitPoint - direction * 0.4f;
+                    offsetPoint += -Camera.main.transform.forward.normalized * 0.7f; // 카메라 방향 고려
                     Vector3 sparkOffset = offsetPoint + Vector3.up * 0.1f;
+
                     Quaternion sparkRotation = Quaternion.LookRotation(-direction) * Quaternion.Euler(0f, Random.Range(-30f, 30f), 0f);
 
                     GameObject spark = Instantiate(sparkEffectPrefab, sparkOffset, sparkRotation);
-                    Debug.Log(" SparkEffect 생성됨");
+                    Debug.Log(" SparkEffect 인스턴스 생성됨: " + spark.name);
                     Destroy(spark, 1.2f);
                 }
 
@@ -218,8 +219,5 @@ public class WeaponHitbox : MonoBehaviour
         //Debug.Log("WeaponHitbox 비활성화됨.");
     }
 
-    public void EffectStart()
-    {
-
-    }
+    
 }

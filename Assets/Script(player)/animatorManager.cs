@@ -21,6 +21,7 @@ public class AnimatorManager : MonoBehaviour
     private PlayerStamina playerStamina;  // 플레이어 스테미나 상태 확인용
     private PlayerDamaged playerDamaged;  // 플레이어 피격 및 회복 상태 확인용
     private PlayerLocomotion playerLocomotion;
+    private WeaponHitbox weaponHitbox;
 
     private void Awake()
     {
@@ -91,7 +92,7 @@ public class AnimatorManager : MonoBehaviour
             sword.EndAttack(); // 공격 종료 처리
 
         EndAttack();
-        animator.ResetTrigger("Hit");
+
         isInCooldown = true;   // 쿨타임 시작
         cooldownTimer = 0f;
 
@@ -194,6 +195,9 @@ public class AnimatorManager : MonoBehaviour
     // 공격 상태 초기화
     public void ResetAttackState()
     {
+
+        EndAttack();
+        OnAttackAnimationEnd();
         IsAttacking = false;
         isInCooldown = false;
         animator.ResetTrigger("AttackTrigger");
