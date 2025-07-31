@@ -107,8 +107,8 @@ public class WeaponHitbox : MonoBehaviour
 
                     Destroy(effect, 1.5f);
 
-                    Debug.DrawRay(hitPoint, direction * 0.3f, Color.green, 1.5f);
-                    Debug.Log($"[이펙트 생성] hitPoint: {hitPoint}, offsetPoint: {offsetPoint}, camBack: {camBack}");
+                    //Debug.DrawRay(hitPoint, direction * 0.3f, Color.green, 1.5f);
+                    //Debug.Log($"[이펙트 생성] hitPoint: {hitPoint}, offsetPoint: {offsetPoint}, camBack: {camBack}");
                 }
 
                 //  불똥
@@ -140,7 +140,7 @@ public class WeaponHitbox : MonoBehaviour
                     Quaternion sparkRotation = Quaternion.LookRotation(-direction) * Quaternion.Euler(0f, Random.Range(-30f, 30f), 0f);
 
                     GameObject spark = Instantiate(sparkEffectPrefab, sparkOffset, sparkRotation);
-                    Debug.Log(" SparkEffect 인스턴스 생성됨: " + spark.name);
+                    //Debug.Log(" SparkEffect 인스턴스 생성됨: " + spark.name);
                     Destroy(spark, 1.2f);
                 }
 

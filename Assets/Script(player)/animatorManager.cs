@@ -204,7 +204,7 @@ public class AnimatorManager : MonoBehaviour
         animator.ResetTrigger("AttackTrigger");
         animator.SetBool("IsAttacking", false);
         animator.SetLayerWeight(0, 0f);
-        animator.SetLayerWeight(upperBodyLayerIndex, 0f);
+        animator.SetLayerWeight(1, 0f);
         animator.speed = 1f; // 애니메이터 정상 속도 복구
     }
 

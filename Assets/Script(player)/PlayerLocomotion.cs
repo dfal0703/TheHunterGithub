@@ -34,6 +34,34 @@ public class PlayerLocomotion : MonoBehaviour
     public float rollSpeed = 12f;              // 구르기 이동 속도
     public float rollDuration = 0.4f;          // 구르기 유지 시간
 
+    float slopeLimit = 25f;
+    public float slopeSlideSpeed = 5f;              // 경사면에서 미끄러짐 속도
+
+
+
+
+    [Header("Ground Settings")]
+    public float groundOffset = 0.05f; // 바닥과의 최소 거리
+    public float groundRayLength = 1.2f; // 바닥 감지 거리
+    public LayerMask groundLayer;
+
+    bool IsOnSteepSlope(out Vector3 slideDirection)
+    {
+        slideDirection = Vector3.zero;
+
+        RaycastHit hit;
+        if (Physics.Raycast(transform.position + Vector3.up * 0.1f, Vector3.down, out hit, 1.5f, groundLayer))
+        {
+            float slopeAngle = Vector3.Angle(hit.normal, Vector3.up);
+            if (slopeAngle > slopeLimit)
+            {
+                slideDirection = Vector3.ProjectOnPlane(Vector3.down, hit.normal).normalized;
+                return true;
+            }
+        }
+
+        return false;
+    }
     private void Awake()
     {
         inputManager = GetComponent<InputManager>();
@@ -58,7 +86,10 @@ public class PlayerLocomotion : MonoBehaviour
     {
         HandleMovement();
         HandleRotation();
+        MaintainGroundOffset(); // 바닥과의 간격 유지
     }
+
+
 
     private void HandleMovement()
     {
@@ -82,6 +113,14 @@ public class PlayerLocomotion : MonoBehaviour
         if (isRolling)
         {
             // 이동 제어는 애니메이터 Root Motion에 맡기므로 직접 속도 변경 금지
+            return;
+        }
+        Vector3 slideDirection;
+        // 경사면 체크
+        if (IsOnSteepSlope(out slideDirection))
+        {
+            Vector3 slideDir = Vector3.ProjectOnPlane(Vector3.down, transform.up).normalized;
+            playerRigidbody.AddForce(slideDir * 5f, ForceMode.Acceleration);
             return;
         }
 
@@ -247,6 +286,34 @@ public class PlayerLocomotion : MonoBehaviour
         if (inputManager != null)
         {
             inputManager.BlockRollInput();  // **입력 차단 호출**
+        }
+    }
+    private void MaintainGroundOffset()
+    {
+        Vector3 origin = transform.position + Vector3.up * 0.3f;
+
+        Vector3[] rayOrigins =
+        {
+        origin,
+        origin + transform.right * 0.25f,   // 오른쪽 살짝
+        origin - transform.right * 0.25f,   // 왼쪽 살짝
+        origin + transform.forward * 0.25f, // 앞쪽 살짝
+        origin - transform.forward * 0.25f  // 뒤쪽 살짝
+    };
+
+        foreach (var rayOrigin in rayOrigins)
+        {
+            if (Physics.Raycast(rayOrigin, Vector3.down, out RaycastHit hit, groundRayLength, groundLayer))
+            {
+                float targetY = hit.point.y + groundOffset;
+                Vector3 pos = transform.position;
+                if (pos.y < targetY)
+                {
+                    pos.y = Mathf.Lerp(pos.y, targetY, Time.deltaTime * 10f);
+                    transform.position = pos;
+                    return; // 하나라도 성공했으면 나감
+                }
+            }
         }
     }
 
