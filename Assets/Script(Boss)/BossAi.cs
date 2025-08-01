@@ -23,6 +23,7 @@ public class BossAi : MonoBehaviour
     public AudioClip roarSound;                // 피격 시 재생될 사운드
     private AudioSource roarAudioSource;         // 오디오 소스
 
+
     private void Awake()
     {
         // 플레이어 위치 찾기 (HumanM_Dummy_Red - Greatsword 자식 포함)

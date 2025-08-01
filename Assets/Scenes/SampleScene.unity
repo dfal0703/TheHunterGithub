@@ -346,6 +346,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   landDamageRadius: 20
   landDamageAmount: 50
+  landSound: {fileID: 8300000, guid: 069e37f9d64eb1749a5ba97ca7781a7c, type: 3}
 --- !u!1 &203430090
 GameObject:
   m_ObjectHideFlags: 0

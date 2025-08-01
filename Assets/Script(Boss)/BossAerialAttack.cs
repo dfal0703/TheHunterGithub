@@ -19,15 +19,24 @@ public class BossAerialAttack : MonoBehaviour
     private bool landEnded = false;
     private BossAi bossAi;
 
+    public AudioClip landSound;                // 착지 시 재생될 사운드
+    private AudioSource landAudioSource;         // 오디오 소스
+
     private void Awake()
     {
         animator = GetComponent<Animator>();
         rb = GetComponent<Rigidbody>();
         animator.applyRootMotion = false;
     }
+	private void Start()
+	{
+        landAudioSource = GetComponent<AudioSource>();
+        if (landAudioSource == null)
+            landAudioSource = gameObject.AddComponent<AudioSource>();
+    }
 
-    // 외부에서 호출
-    public void TriggerAerialPattern()
+	// 외부에서 호출
+	public void TriggerAerialPattern()
     {
         if (isAttacking) return;
         StartCoroutine(AerialAttackRoutine());
@@ -57,8 +66,11 @@ public class BossAerialAttack : MonoBehaviour
         landEnded = false;
         yield return new WaitUntil(() => landEnded);
 
+        if (landSound != null && landAudioSource != null)
+            landAudioSource.PlayOneShot(landSound);
         // 착지 범위 표시 및 데미지 처리 코루틴 실행
         yield return StartCoroutine(LandingDamageRoutine());
+    
 
         // 상태 초기화
         animator.SetInteger("State", 0);
