@@ -113,19 +113,9 @@ public class PlayerDamaged : MonoBehaviour
         {
             animatorManager.PlayDamageAnimation(); // 여기를 새로 추가
         }
-        // 사운드 재생 (임시 오브젝트 생성 방식)
-        if (hitSound != null)
-        {
-            GameObject tempAudioObj = new GameObject("TempHitAudio");
-            tempAudioObj.transform.position = transform.position;
-
-            AudioSource tempSource = tempAudioObj.AddComponent<AudioSource>();
-            tempSource.clip = hitSound;
-            tempSource.spatialBlend = 0f; // 2D 사운드. 3D로 하고 싶으면 1f로
-            tempSource.Play();
-
-            Destroy(tempAudioObj, hitSound.length + 0.1f);
-        }
+        // 사운드 재생
+        if (hitSound != null && audioSource != null)
+            audioSource.PlayOneShot(hitSound);
 
 
         if (hp <= 0)
