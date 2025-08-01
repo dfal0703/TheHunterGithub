@@ -29,8 +29,7 @@ public class PlayerDamaged : MonoBehaviour
 
     public AudioClip hitSound;                // 피격 시 재생될 사운드
     private AudioSource audioSource;         // 오디오 소스
-    public AudioClip hitSound2;                // 피격 시 재생될 사운드
-    private AudioSource audioSource2;         // 오디오 소스
+    
 
     void Start()
     {
@@ -42,8 +41,7 @@ public class PlayerDamaged : MonoBehaviour
         audioSource = GetComponent<AudioSource>();
         if (audioSource == null)
             audioSource = gameObject.AddComponent<AudioSource>();
-        if(audioSource2 == null)
-            audioSource2 = gameObject.AddComponent<AudioSource>();
+      
 
         if (hpBar != null)
         {
@@ -115,12 +113,20 @@ public class PlayerDamaged : MonoBehaviour
         {
             animatorManager.PlayDamageAnimation(); // 여기를 새로 추가
         }
-        // 사운드 재생
-        if (hitSound != null && audioSource != null)
-            audioSource.PlayOneShot(hitSound);
+        // 사운드 재생 (임시 오브젝트 생성 방식)
+        if (hitSound != null)
+        {
+            GameObject tempAudioObj = new GameObject("TempHitAudio");
+            tempAudioObj.transform.position = transform.position;
 
-        if (hitSound2 != null && audioSource2 != null)
-            audioSource.PlayOneShot(hitSound2);
+            AudioSource tempSource = tempAudioObj.AddComponent<AudioSource>();
+            tempSource.clip = hitSound;
+            tempSource.spatialBlend = 0f; // 2D 사운드. 3D로 하고 싶으면 1f로
+            tempSource.Play();
+
+            Destroy(tempAudioObj, hitSound.length + 0.1f);
+        }
+
 
         if (hp <= 0)
             Die();

@@ -20,6 +20,9 @@ public class BossAi : MonoBehaviour
     private int basicAttackCount = 0;                  // 기본 공격 누적 카운트
     private int tailAttackCount = 0;                   // 꼬리 공격 누적 카운트
 
+    public AudioClip roarSound;                // 피격 시 재생될 사운드
+    private AudioSource roarAudioSource;         // 오디오 소스
+
     private void Awake()
     {
         // 플레이어 위치 찾기 (HumanM_Dummy_Red - Greatsword 자식 포함)
@@ -62,6 +65,10 @@ public class BossAi : MonoBehaviour
 
     private void Start()
     {
+        // 오디오 소스 초기화
+        roarAudioSource = GetComponent<AudioSource>();
+        if (roarAudioSource == null)
+            roarAudioSource = gameObject.AddComponent<AudioSource>();
         StartCoroutine(AttackLoop());
     }
 
@@ -81,6 +88,8 @@ public class BossAi : MonoBehaviour
             if (pd != null)
             {
                 yield return new WaitForSeconds(0.5f);
+                if (roarSound != null && roarAudioSource != null)
+                    roarAudioSource.PlayOneShot(roarSound);
                 pd.TakeDamage(0);
                // Debug.Log("보스 포효 - 플레이어에게 0 데미지 피격 판정");
             }
@@ -119,6 +128,8 @@ public class BossAi : MonoBehaviour
                     if (pd != null)
                     {
                         yield return new WaitForSeconds(4.0f);
+                        if (roarSound != null && roarAudioSource != null)
+                            roarAudioSource.PlayOneShot(roarSound);
                         pd.TakeDamage(0);
                         //Debug.Log("보스 포효 - 플레이어에게 0 데미지 피격 판정");
                     }
