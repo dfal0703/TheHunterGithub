@@ -260,6 +260,7 @@ MonoBehaviour:
   waitAfterBasicAttack: 3.5
   waitAfterDash: 6
   waitAfterTailAttack: 4
+  isScream: 0
 --- !u!195 &73797502
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -2040,7 +2041,7 @@ MonoBehaviour:
   targetTag: Monster
   isActive: 0
   hitEffectPrefab: {fileID: 1469561520935218400, guid: 606195804f64067499ee535571858c28, type: 3}
-  hitSoundClip: {fileID: 0}
+  hitSoundClip: {fileID: 8300000, guid: 8dff673d33267a94e93f1a91c08b14fd, type: 3}
   damageTextObject: {fileID: 209761825}
   sparkEffectPrefab: {fileID: 8685597085774390600, guid: f06552cfcd594bb4aa54fa20db9a5ccc, type: 3}
 --- !u!54 &671724134
@@ -2089,8 +2090,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.3372818, y: 1.319632, z: 0.15960242}
-  m_Center: {x: -0.00016419038, y: 0.9248451, z: 0.00000067203445}
+  m_Size: {x: 0.3372818, y: 1.4393538, z: 0.15960242}
+  m_Center: {x: -0.00016344784, y: 0.9847005, z: 0.0000014525074}
 --- !u!23 &671724136
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -3932,6 +3933,8 @@ MonoBehaviour:
   currentItemName: Potion
   itemNameText: {fileID: 203430092}
   animatorManager: {fileID: 1848434975}
+  hitSound: {fileID: 8300000, guid: 45886c26441d3334cbc4e568e45affd5, type: 3}
+  hitSound2: {fileID: 8300000, guid: 9e718e9befcaabf4b86a2c11fe7a0b7d, type: 3}
 --- !u!114 &1848434975
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -17,6 +17,7 @@ public class BossAerialAttack : MonoBehaviour
     private bool screamEnded = false;
     private bool takeOffEnded = false;
     private bool landEnded = false;
+    private BossAi bossAi;
 
     private void Awake()
     {
@@ -134,6 +135,7 @@ public class BossAerialAttack : MonoBehaviour
     {
         //Debug.Log("애니메이션 이벤트: Scream 종료");
         screamEnded = true;
+
     }
 
     // 애니메이션 이벤트: TakeOff 종료

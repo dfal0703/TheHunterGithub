@@ -27,11 +27,23 @@ public class PlayerDamaged : MonoBehaviour
     [SerializeField] private AnimatorManager animatorManager;
     private PlayerLocomotion playerLocomotion; // 추가
 
+    public AudioClip hitSound;                // 피격 시 재생될 사운드
+    private AudioSource audioSource;         // 오디오 소스
+    public AudioClip hitSound2;                // 피격 시 재생될 사운드
+    private AudioSource audioSource2;         // 오디오 소스
+
     void Start()
     {
         hp = maxHp;
 
         playerLocomotion = GetComponent<PlayerLocomotion>(); // 할당
+      
+        // 오디오 소스 초기화
+        audioSource = GetComponent<AudioSource>();
+        if (audioSource == null)
+            audioSource = gameObject.AddComponent<AudioSource>();
+        if(audioSource2 == null)
+            audioSource2 = gameObject.AddComponent<AudioSource>();
 
         if (hpBar != null)
         {
@@ -93,6 +105,9 @@ public class PlayerDamaged : MonoBehaviour
 
         Debug.Log($"플레이어 피격! 현재 HP: {hp}");
 
+
+
+
         playerLocomotion.CancelRollDueToDamage();
 
         // 애니메이션 트리거 실행
@@ -100,6 +115,12 @@ public class PlayerDamaged : MonoBehaviour
         {
             animatorManager.PlayDamageAnimation(); // 여기를 새로 추가
         }
+        // 사운드 재생
+        if (hitSound != null && audioSource != null)
+            audioSource.PlayOneShot(hitSound);
+
+        if (hitSound2 != null && audioSource2 != null)
+            audioSource.PlayOneShot(hitSound2);
 
         if (hp <= 0)
             Die();
