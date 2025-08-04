@@ -26,6 +26,8 @@ public class InputManager : MonoBehaviour // input 시스템 관련 관리.
     private float blockTimer = 0f;
     private const float blockDuration = 0.25f;  // 0.25초 입력 무시
 
+    public bool comboInput; // 우클릭 입력
+
     // 구르기 입력 차단 메서드 (외부 호출용)
     public void BlockRollInput()
     {
@@ -63,6 +65,10 @@ public class InputManager : MonoBehaviour // input 시스템 관련 관리.
 
             // 구르기 입력 (예: 스페이스바)
             playerControls.PlayerActions.Roll.performed += ctx => rollInput = true;
+
+            // OnEnable() 안에 우클릭 입력 연결 추가
+            playerControls.PlayerActions.Combo.performed += i => comboInput = true;
+
         }
         playerControls.Enable();
     }
@@ -99,6 +105,12 @@ public class InputManager : MonoBehaviour // input 시스템 관련 관리.
         HandleAttackInput();
         HandleRollingInput();   // 구르기 입력 처리 추가
 
+        if (animatorManager != null && animatorManager.IsAttacking == false && comboInput)
+        {
+            comboInput = false;
+            animatorManager.PlayComboAttack();
+        }
+
         if (blockRollInput)
         {
             blockTimer -= Time.deltaTime;
@@ -107,6 +119,8 @@ public class InputManager : MonoBehaviour // input 시스템 관련 관리.
                 blockRollInput = false;
             }
         }
+
+
     }
 
     private void HandleMovementInput()

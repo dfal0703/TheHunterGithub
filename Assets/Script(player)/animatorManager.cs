@@ -23,6 +23,12 @@ public class AnimatorManager : MonoBehaviour
     private PlayerLocomotion playerLocomotion;
     private WeaponHitbox weaponHitbox;
 
+    private bool canCombo = false;         // 콤보 입력 허용 여부
+    private float comboWindow = 2.0f;      // 콤보 입력 가능 시간 (초)
+    private float comboTimer = 0f;         // 콤보 타이머
+    private bool comboQueued = false;      // 콤보 입력이 들어왔는지 여부
+
+
     private void Awake()
     {
         animator = GetComponent<Animator>();
@@ -47,6 +53,16 @@ public class AnimatorManager : MonoBehaviour
                 isInCooldown = false;      // 쿨타임 종료
                 cooldownTimer = 0f;
                 animator.speed = 1f;       // 애니메이터 정상 속도 복구
+            }
+        }
+        // 콤보 입력 타이머 처리
+        if (canCombo)
+        {
+            comboTimer += Time.deltaTime;
+            if (comboTimer >= comboWindow)
+            {
+                canCombo = false;       // 콤보 윈도우 종료
+                comboQueued = false;    // 큐도 초기화
             }
         }
     }
@@ -89,14 +105,17 @@ public class AnimatorManager : MonoBehaviour
     {
         PlayerSwordAttack sword = GetComponentInChildren<PlayerSwordAttack>();
         if (sword != null)
-            sword.EndAttack(); // 공격 종료 처리
+            sword.EndAttack();
 
         EndAttack();
 
-        isInCooldown = true;   // 쿨타임 시작
-        cooldownTimer = 0f;
+        // 콤보 입력 대기 시작
+        canCombo = true;
+        comboTimer = 0f;
 
-        animator.speed = 0f;   // 애니메이터 일시 정지 (딜레이 효과)
+        isInCooldown = true;
+        cooldownTimer = 0f;
+        animator.speed = 0f; // 잠깐 멈춰있는 상태
     }
 
     // 공격 상태 종료 처리
@@ -251,9 +270,27 @@ public class AnimatorManager : MonoBehaviour
             animator.SetLayerWeight(upperBodyLayerIndex, 1f);
     }
 
-
-    public void EffectEvent()
+    public void PlayComboAttack()
     {
+        if (!canCombo || IsAttacking || IsDamaged || isInCooldown)
+            return;
 
+        // 공격 조건과 동일하게 막기
+        if ((playerStamina != null && playerStamina.isForcedWalk) ||
+            (playerDamaged != null && playerDamaged.isHealing) ||
+            (playerLocomotion != null && playerLocomotion.isRolling))
+            return;
+
+        Debug.Log("콤보 실행");
+
+        canCombo = false; // 콤보 타이머 종료
+        comboQueued = false;
+
+        IsAttacking = true;
+        animator.SetBool("IsAttacking", true);
+        animator.SetTrigger("ComboTrigger");
+
+        if (upperBodyLayerIndex != -1)
+            animator.SetLayerWeight(upperBodyLayerIndex, 0f);
     }
 }

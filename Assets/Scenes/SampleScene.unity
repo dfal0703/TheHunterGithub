@@ -4012,6 +4012,7 @@ MonoBehaviour:
   b_Input: 0
   attackInput: 0
   rollInput: 0
+  comboInput: 0
 --- !u!114 &1848434980
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4471,6 +4472,7 @@ MonoBehaviour:
   b_Input: 0
   attackInput: 0
   rollInput: 0
+  comboInput: 0
 --- !u!54 &2045757263
 Rigidbody:
   m_ObjectHideFlags: 0
