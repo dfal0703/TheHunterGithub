@@ -27,6 +27,7 @@ public class AnimatorManager : MonoBehaviour
     private float comboWindow = 2.0f;      // 콤보 입력 가능 시간 (초)
     private float comboTimer = 0f;         // 콤보 타이머
     private bool comboQueued = false;      // 콤보 입력이 들어왔는지 여부
+    private bool isComboed = false;        //이미 콤보 공격을 했는지
 
 
     private void Awake()
@@ -110,12 +111,15 @@ public class AnimatorManager : MonoBehaviour
         EndAttack();
 
         // 콤보 입력 대기 시작
-        canCombo = true;
-        comboTimer = 0f;
+        if (!isComboed)
+        {
+            canCombo = true;
+            comboTimer = 0f;
 
-        isInCooldown = true;
-        cooldownTimer = 0f;
-        animator.speed = 0f; // 잠깐 멈춰있는 상태
+            isInCooldown = true;
+            cooldownTimer = 0f;
+            animator.speed = 0f; // 잠깐 멈춰있는 상태
+        }
     }
 
     // 공격 상태 종료 처리
@@ -285,7 +289,7 @@ public class AnimatorManager : MonoBehaviour
 
         canCombo = false; // 콤보 타이머 종료
         comboQueued = false;
-
+        isComboed = true;
         IsAttacking = true;
         animator.SetBool("IsAttacking", true);
         animator.SetTrigger("ComboTrigger");
@@ -293,4 +297,9 @@ public class AnimatorManager : MonoBehaviour
         if (upperBodyLayerIndex != -1)
             animator.SetLayerWeight(upperBodyLayerIndex, 0f);
     }
+
+    public void comboed()
+	{
+        isComboed = false;
+	}
 }
