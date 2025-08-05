@@ -28,6 +28,9 @@ public class InputManager : MonoBehaviour // input 시스템 관련 관리.
 
     public bool comboInput; // 우클릭 입력
 
+    public bool attackAllowed = true;
+    public bool comboAllowed = true;
+
     // 구르기 입력 차단 메서드 (외부 호출용)
     public void BlockRollInput()
     {
@@ -184,10 +187,11 @@ public class InputManager : MonoBehaviour // input 시스템 관련 관리.
 
         attackInput = false;
 
-        if (animatorManager != null && !animatorManager.IsAttacking)
-        {
-            animatorManager.PlayAttackAnimation();
-        }
+        if (!attackAllowed || animatorManager.IsAttacking)
+            return;
+
+        animatorManager.PlayAttackAnimation();
+        attackAllowed = false; // 입력 차단
     }
 
     private void HandleComboInput()
@@ -195,19 +199,15 @@ public class InputManager : MonoBehaviour // input 시스템 관련 관리.
         if (!comboInput)
             return;
 
-        if (animatorManager.isComboed)
-            return;
-        if (animatorManager.IsAttacking)
-            return;
-
         comboInput = false;
 
-        if (animatorManager != null && !animatorManager.IsAttacking&&!animatorManager.isComboing)
-        {
-            animatorManager.PlayComboAttack();
-        }
+        if (!comboAllowed || animatorManager.IsAttacking || animatorManager.isComboed || animatorManager.isComboing)
+            return;
+
+        animatorManager.PlayComboAttack();
+        comboAllowed = false;
     }
-	
+
 
     private void HandleRollingInput()
     {
@@ -226,7 +226,7 @@ public class InputManager : MonoBehaviour // input 시스템 관련 관리.
             }
         }
     }
-
-
  
+
+
 }

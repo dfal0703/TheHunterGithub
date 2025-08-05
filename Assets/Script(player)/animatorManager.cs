@@ -129,10 +129,14 @@ public class AnimatorManager : MonoBehaviour
         IsAttacking = false;
         animator.SetBool("IsAttacking", false);
         animator.ResetTrigger("AttackTrigger");
+        animator.ResetTrigger("ComboTrigger");
 
         // 상체 레이어 가중치 복구
         if (upperBodyLayerIndex != -1)
             animator.SetLayerWeight(upperBodyLayerIndex, 1f);
+
+        inputManager.comboAllowed = true;
+        inputManager.attackAllowed = true;
     }
 
     // 이동 입력값을 받아 애니메이터 파라미터에 적용하는 메서드
@@ -233,7 +237,8 @@ public class AnimatorManager : MonoBehaviour
         animator.SetLayerWeight(0, 0f);
         animator.SetLayerWeight(1, 0f);
         animator.speed = 1f; // 애니메이터 정상 속도 복구
-        
+
+
     }
 
     // 피격 시작 시 처리
