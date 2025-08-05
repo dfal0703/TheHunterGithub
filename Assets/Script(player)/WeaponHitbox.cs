@@ -5,6 +5,7 @@ using UnityEngine;
 public class WeaponHitbox : MonoBehaviour
 {
     public int damage = 20;                          // 데미지 양
+    public int comboDamage = 50;                     // 콤보 공격 시 데미지
     public string targetTag = "Monster";             // 타겟 태그
 
     private Collider weaponCollider;                 // 무기 콜라이더
@@ -23,6 +24,7 @@ public class WeaponHitbox : MonoBehaviour
     public GameObject damageTextObject;
 
     public GameObject sparkEffectPrefab;    // 불똥
+    private AnimatorManager animatorManager;
 
     private void Awake()
     {
@@ -37,6 +39,7 @@ public class WeaponHitbox : MonoBehaviour
             audioSource = gameObject.AddComponent<AudioSource>();
             audioSource.playOnAwake = false;
         }
+        animatorManager = GetComponentInParent<AnimatorManager>();
     }
 
     private void Start()
@@ -59,12 +62,21 @@ public class WeaponHitbox : MonoBehaviour
             BossHealth boss = other.GetComponent<BossHealth>();
             if (boss != null)
             {
-                // 10% 확률로 크리티컬 공격 적용
+                bool isCombo = animatorManager != null && animatorManager.isComboing;
                 bool isCritical = Random.value <= 0.15f;
-                int appliedDamage = isCritical ? 30 : damage;
+
+                int appliedDamage = 0;
+                if (isCombo)
+                {
+                    appliedDamage = isCritical ? 75 : comboDamage;
+                }
+                else
+                {
+                    appliedDamage = isCritical ? 30 : damage;
+                }
+
                 boss.TakeDamage(appliedDamage);
                 hasDealtDamage = true;
-
                 // 타격 이펙트 생성
                 if (hitEffectPrefab != null)
                 {
