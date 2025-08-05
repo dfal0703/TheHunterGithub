@@ -100,7 +100,7 @@ public class PlayerLocomotion : MonoBehaviour
         }
 
         // 공격 중 또는 딜레이 중 Root Motion 상태라 이동 불가
-        if (animatorManager.IsAttacking || animatorManager.IsInCooldown())
+        if (animatorManager.IsAttacking || animatorManager.IsInCooldown()||animatorManager.isComboing)
         {
             isSprinting = false;
 
@@ -162,7 +162,7 @@ public class PlayerLocomotion : MonoBehaviour
             return;
         }
 
-        if (animatorManager.IsAttacking || animatorManager.IsInCooldown())
+        if (animatorManager.IsAttacking || animatorManager.IsInCooldown()||animatorManager.isComboing)
             return;
 
         Vector3 targetDirection = cameraObject.forward * inputManager.verticalInput;

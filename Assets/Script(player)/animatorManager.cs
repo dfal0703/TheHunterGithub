@@ -233,6 +233,7 @@ public class AnimatorManager : MonoBehaviour
         animator.SetLayerWeight(0, 0f);
         animator.SetLayerWeight(1, 0f);
         animator.speed = 1f; // 애니메이터 정상 속도 복구
+        
     }
 
     // 피격 시작 시 처리
@@ -308,6 +309,7 @@ public class AnimatorManager : MonoBehaviour
         isComboing = false;
         animator.ResetTrigger("ComboTrigger");
         animator.SetBool("IsAttacking", false);
+
         
     }
     

@@ -26,6 +26,17 @@ public class WeaponHitbox : MonoBehaviour
     public GameObject sparkEffectPrefab;    // 불똥
     private AnimatorManager animatorManager;
 
+    // 1) 차지 이펙트 프리팹 (인스펙터에서 할당)
+    public GameObject chargeEffectPrefab;
+
+    // 2) 검날 위치 (인스펙터에서 할당)
+    public Transform chargePoint;
+
+    // 3) 활성화된 차지 이펙트 객체 참조
+    private GameObject activeChargeEffect;
+
+
+
     private void Awake()
     {
         weaponCollider = GetComponent<Collider>();
@@ -225,7 +236,22 @@ public class WeaponHitbox : MonoBehaviour
         weaponCollider.enabled = false;
         hasDealtDamage = false;
         //Debug.Log("WeaponHitbox 비활성화됨.");
+        StopChargeEffect();
     }
 
-    
+    public void PlayChargeEffect()
+    {
+        if (activeChargeEffect == null && chargeEffectPrefab != null && chargePoint != null)
+        {
+            activeChargeEffect = Instantiate(chargeEffectPrefab, chargePoint.position, chargePoint.rotation, chargePoint);
+        }
+    }
+    public void StopChargeEffect()
+    {
+        if (activeChargeEffect != null)
+        {
+            Destroy(activeChargeEffect);
+            activeChargeEffect = null;
+        }
+    }
 }

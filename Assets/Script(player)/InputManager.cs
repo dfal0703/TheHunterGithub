@@ -195,6 +195,11 @@ public class InputManager : MonoBehaviour // input 시스템 관련 관리.
         if (!comboInput)
             return;
 
+        if (animatorManager.isComboed)
+            return;
+        if (animatorManager.IsAttacking)
+            return;
+
         comboInput = false;
 
         if (animatorManager != null && !animatorManager.IsAttacking&&!animatorManager.isComboing)
