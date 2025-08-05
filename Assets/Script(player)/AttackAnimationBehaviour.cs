@@ -9,6 +9,7 @@ public class AttackAnimationBehaviour : StateMachineBehaviour
         if (animatorManager != null)
         {
             animatorManager.EndAttack(); // 안전하게 처리
+            animatorManager.comboingEnd();
         }
     }
 }

@@ -222,11 +222,13 @@ public class AnimatorManager : MonoBehaviour
 
         EndAttack();
         OnAttackAnimationEnd();
+        comboingEnd();
         IsAttacking = false;
         isInCooldown = false;
         isComboing = false;
         IsDamaged = true;
         animator.ResetTrigger("AttackTrigger");
+        animator.ResetTrigger("ComboTrigger");
         animator.SetBool("IsAttacking", false);
         animator.SetLayerWeight(0, 0f);
         animator.SetLayerWeight(1, 0f);
@@ -296,7 +298,7 @@ public class AnimatorManager : MonoBehaviour
         IsAttacking = true;
         animator.SetBool("IsAttacking", true);
         animator.SetTrigger("ComboTrigger");
-
+        
         if (upperBodyLayerIndex != -1)
             animator.SetLayerWeight(upperBodyLayerIndex, 0f);
     }
@@ -304,7 +306,10 @@ public class AnimatorManager : MonoBehaviour
     public void comboingEnd()
 	{
         isComboing = false;
-	}
+        animator.ResetTrigger("ComboTrigger");
+        animator.SetBool("IsAttacking", false);
+        
+    }
     
     public void comboed()
 	{

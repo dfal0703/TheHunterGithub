@@ -96,12 +96,21 @@ public class WeaponHitbox : MonoBehaviour
                     // 카메라 방향을 기준으로 회전 (정면으로 보이게)
                     Quaternion baseRotation = Quaternion.LookRotation(Camera.main.transform.forward);
 
+
                     float randomz = Random.Range(-20f, -80f);
                     // 그 회전을 기준으로 x축으로 60도 틀기
                     Quaternion Tilt = Quaternion.Euler(0f, 0f, randomz);
-
-                    // 최종 회전 = 먼저 정면 → 그 후 x축으로 기울이기
-                    Quaternion hitRotation = baseRotation * Tilt;
+                    Quaternion hitRotation= baseRotation;
+                    if (isCombo)
+                    {
+                        Quaternion slashVertical = Quaternion.Euler(0f, 0f, 43);
+                        baseRotation = baseRotation * slashVertical;
+                    }
+                    else
+                    {
+                        // 최종 회전 = 먼저 정면 → 그 후 x축으로 기울이기
+                        hitRotation = baseRotation * Tilt;
+                    }
 
                     GameObject effect = Instantiate(hitEffectPrefab, offsetPoint, hitRotation);
 

@@ -99,18 +99,16 @@ public class InputManager : MonoBehaviour // input 시스템 관련 관리.
             // 공격 중에는 이동, 공격만 차단
             return;
         }
-
+        if (animatorManager.isComboing)
+        {
+            return;
+        }
+        
         HandleMovementInput();
         HandleSprintingInput();
         HandleAttackInput();
+        HandleComboInput();
         HandleRollingInput();   // 구르기 입력 처리 추가
-
-        if (animatorManager != null && animatorManager.IsAttacking == false && comboInput)
-        {
-            comboInput = false;
-            animatorManager.PlayComboAttack();
-        }
-
         if (blockRollInput)
         {
             blockTimer -= Time.deltaTime;
@@ -120,6 +118,9 @@ public class InputManager : MonoBehaviour // input 시스템 관련 관리.
             }
         }
 
+        
+
+     
 
     }
 
@@ -146,6 +147,7 @@ public class InputManager : MonoBehaviour // input 시스템 관련 관리.
             ? (moveAmount > 0f ? 0.3f : 0f)  // 걷기(0.3), 없으면 idle(0)
             : moveAmount;
 
+        
         bool sprinting = forceWalk ? false : playerLocomotion.isSprinting;
 
         animatorManager.UpdateAnimatorValues(0, animMoveAmount, sprinting, forceWalk);
@@ -187,6 +189,20 @@ public class InputManager : MonoBehaviour // input 시스템 관련 관리.
             animatorManager.PlayAttackAnimation();
         }
     }
+
+    private void HandleComboInput()
+    {
+        if (!comboInput)
+            return;
+
+        comboInput = false;
+
+        if (animatorManager != null && !animatorManager.IsAttacking&&!animatorManager.isComboing)
+        {
+            animatorManager.PlayComboAttack();
+        }
+    }
+	
 
     private void HandleRollingInput()
     {
