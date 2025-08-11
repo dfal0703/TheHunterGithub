@@ -30,6 +30,7 @@ public class InputManager : MonoBehaviour // input 시스템 관련 관리.
 
     public bool attackAllowed = true;
     public bool comboAllowed = true;
+    public bool isTitleActive = true; // 기본은 타이틀이 활성 상태라고 가정
 
     // 구르기 입력 차단 메서드 (외부 호출용)
     public void BlockRollInput()
@@ -45,11 +46,13 @@ public class InputManager : MonoBehaviour // input 시스템 관련 관리.
 
     private void Awake()
     {
+
         animatorManager = GetComponent<AnimatorManager>(); //필수로 넣어야됨. 컴포넌트 가져오기
         playerLocomotion = GetComponent<PlayerLocomotion>();
         playerStamina = GetComponent<PlayerStamina>();
         playerDamaged = GetComponent<PlayerDamaged>();
-    }
+
+}
 
     private void OnEnable()
     {
@@ -74,6 +77,7 @@ public class InputManager : MonoBehaviour // input 시스템 관련 관리.
 
         }
         playerControls.Enable();
+        
     }
 
     private void OnDisable()
@@ -96,7 +100,6 @@ public class InputManager : MonoBehaviour // input 시스템 관련 관리.
         // 카메라 입력은 항상 허용
         cameraInputY = cameraInput.y;
         cameraInputX = cameraInput.x;
-
         if (animatorManager.IsAttacking)
         {
             // 공격 중에는 이동, 공격만 차단
@@ -106,7 +109,7 @@ public class InputManager : MonoBehaviour // input 시스템 관련 관리.
         {
             return;
         }
-        
+
         HandleMovementInput();
         HandleSprintingInput();
         HandleAttackInput();
@@ -185,10 +188,18 @@ public class InputManager : MonoBehaviour // input 시스템 관련 관리.
         if (!attackInput)
             return;
 
+        // 타이틀 화면 활성화 시 공격 입력 무시
+        if (isTitleActive)
+        {
+            attackInput = false;
+            return;
+        }
+
         attackInput = false;
 
         if (!attackAllowed || animatorManager.IsAttacking)
             return;
+
 
         animatorManager.PlayAttackAnimation();
         attackAllowed = false; // 입력 차단
@@ -226,7 +237,28 @@ public class InputManager : MonoBehaviour // input 시스템 관련 관리.
             }
         }
     }
- 
 
 
+    public void ClearAllInputs()
+    {
+        movementInput = Vector2.zero;
+        cameraInput = Vector2.zero;
+        moveAmount = 0f;
+
+        cameraInputX = 0f;
+        cameraInputY = 0f;
+        verticalInput = 0f;
+        horizontalInput = 0f;
+
+        b_Input = false;
+        attackInput = false;
+        rollInput = false;
+        comboInput = false;
+        
+        blockRollInput = false;
+        blockTimer = 0f;
+  
+        isTitleActive = false;
+    }
+    
 }
