@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: d28573122c8b12d4497f3bcf66341c5f
+guid: 7ee1e7963dfd0b540bff031a7eaba070
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -110,13 +110,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: floor2 1_0
+      name: main2_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 4
-        width: 866
-        height: 862
+        x: 1
+        y: 1
+        width: 1391
+        height: 748
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -125,8 +125,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 6ecf13c0d3f59194eae0872e794a3662
-      internalID: -1432725870
+      spriteID: ef40e4ce06023d447a722d47cbf2ee77
+      internalID: 1066068585
       vertices: []
       indices: 
       edges: []
@@ -135,7 +135,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 8557b763c7e9ee145a70e29f6cc68877
+    spriteID: 879a67e9efaff424ab6744bcff2aa4cf
     internalID: 0
     vertices: []
     indices: 
@@ -145,7 +145,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      floor2 1_0: -1432725870
+      main2_0: 1066068585
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

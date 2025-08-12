@@ -36,9 +36,23 @@ public class TitleScreenManager : MonoBehaviour
 
     private CanvasGroup titleCanvasGroup;
 
+    [Header("BGM Settings")]
+    public float bgmFadeDuration = 1.5f; // BGM이 사라지는 시간 (초)
+
+    public AudioClip titleSoundClip;
+
+    private GameBGM gameBGMPlayer; // 게임 BGM 재생 전용 스크립트
+    private AudioSource audioSource;                 // 사운드 재생용 AudioSource
+
     void Start()
     {
         Time.timeScale = 0f;
+
+        if (audioSource != null && titleSoundClip != null)
+        {
+            audioSource.volume = 0.8f;
+            audioSource.Play();
+        }
 
         // CanvasGroup 컴포넌트 가져오기 또는 추가
         if (titlePanel != null)
@@ -52,6 +66,7 @@ public class TitleScreenManager : MonoBehaviour
                 titleCanvasGroup.blocksRaycasts = true;
             }
         }
+       
 
         // 버튼 이벤트 연결
         startButton.onClick.AddListener(() => StartCoroutine(FadeOutAndStartGame()));
@@ -75,6 +90,18 @@ public class TitleScreenManager : MonoBehaviour
 
     void Awake()
     {
+
+        gameBGMPlayer = FindObjectOfType<GameBGM>();
+        if (gameBGMPlayer == null)
+        {
+            Debug.LogError("GameBGM 컴포넌트를 가진 오브젝트를 찾지 못했습니다!");
+        }
+        else
+        {
+            //Debug.LogError("GameBGM 컴포넌트 찾음: " + gameBGMPlayer.gameObject.name);
+            //Debug.LogError(gameBGMPlayer != null ? "gameBGMPlayer null 아님" : "gameBGMPlayer null임");
+            //Debug.LogError(gameBGMPlayer.GetType().ToString());
+        }
         if (inputManager == null)
         {
             inputManager = FindObjectOfType<InputManager>();
@@ -83,6 +110,20 @@ public class TitleScreenManager : MonoBehaviour
                 Debug.LogError("InputManager not found in scene!");
             }
         }
+
+        // AudioSource 초기화
+        audioSource = GetComponent<AudioSource>();
+        if (audioSource == null)
+        {
+            audioSource = gameObject.AddComponent<AudioSource>();
+        }
+
+        // 기본 설정
+        audioSource.clip = titleSoundClip;
+        audioSource.loop = true;
+        audioSource.playOnAwake = false;
+ 
+  
     }
 
     void ShowTitle() => SetPanelActive(titlePanel, true);
@@ -131,49 +172,85 @@ public class TitleScreenManager : MonoBehaviour
 
     IEnumerator FadeOutAndStartGame()
     {
+        GameObject bgmObject = GameObject.Find("TitleEx");
+        AudioSource bgmAudio = bgmObject.GetComponent<AudioSource>();
         // Start 버튼 중복 클릭 방지
         startButton.interactable = false;
 
-        // 페이드 시작 전 1초 대기 (실시간)
+        // 페이드 시작 전 1초 대기
         yield return new WaitForSecondsRealtime(1f);
-        float duration = 3f;
-        float elapsed = 0f;
-       
-        while (elapsed < duration)
+
+        float uiFadeDuration = 3f; // 화면 페이드 시간
+        float elapsedUI = 0f;
+        float elapsedBGM = 0f;
+
+        float startVolume = (audioSource != null) ? audioSource.volume : 0.8f;
+
+        while (elapsedUI < uiFadeDuration || elapsedBGM < bgmFadeDuration)
         {
             if (inputManager != null)
-            {
                 inputManager.ClearAllInputs();
-            }
-            elapsed += Time.unscaledDeltaTime;
-            if (titleCanvasGroup != null)
+
+            // 화면 페이드
+            if (elapsedUI < uiFadeDuration)
             {
-                titleCanvasGroup.alpha = Mathf.Lerp(1f, 0f, elapsed / duration);
-                // 페이드 중에는 입력 차단
-                titleCanvasGroup.interactable = false;
-                titleCanvasGroup.blocksRaycasts = false;
+                elapsedUI += Time.unscaledDeltaTime;
+                if (titleCanvasGroup != null)
+                {
+                    titleCanvasGroup.alpha = Mathf.Lerp(1f, 0f, elapsedUI / uiFadeDuration);
+                    titleCanvasGroup.interactable = false;
+                    titleCanvasGroup.blocksRaycasts = false;
+                }
             }
+
+            // BGM 페이드
+            if (bgmAudio != null && elapsedBGM < bgmFadeDuration)
+            {
+                elapsedBGM += Time.unscaledDeltaTime;
+                bgmAudio.volume = Mathf.Lerp(startVolume, 0f, elapsedBGM / bgmFadeDuration);
+            }
+
             yield return null;
+        }  
+        //bgm종료
+        if (bgmAudio != null && bgmAudio.isPlaying)
+        {
+            bgmAudio.Stop();
         }
-        // 페이드 완료 후 게임 재개 및 씬 전환
+        if (bgmObject != null)
+        {
+            Destroy(bgmObject);
+        }
+        // 페이드 완료 후 게임 재개
         Time.timeScale = 1f;
         HideTitle();
 
-        // 씬 전환 주석 해제 시 씬 전환 실행
-        // SceneManager.LoadScene(gameSceneName);
 
-        Debug.Log("Title screen faded out. Game started!");
-       
-        Debug.Log("Fade finished. inputManager is null? " + (inputManager == null));
+        //Debug.Log("Title screen faded out. Game started!");
+        //Debug.Log("Fade finished. inputManager is null? " + (inputManager == null));
         if (inputManager != null)
         {
             inputManager.ClearAllInputs();
+        }
+
+        //Debug.Log("Trying to play game BGM...");
+        if (gameBGMPlayer != null)
+        {
+            //Debug.Log("진입중");
+            //Debug.Log($"gameBGMPlayer 오브젝트 이름: {gameBGMPlayer.gameObject.name}");
+            //Debug.Log($"gameBGMPlayer.gameBGM: {(gameBGMPlayer.gameBGM == null ? "null" : "Assigned")}");
+
+            gameBGMPlayer.PlayGameBgm();
+        }
+        else
+        {
+            Debug.LogError("GameBGM Instance is null");
         }
     }
 
     public void QuitGame()
     {
-        Debug.Log("Quit button clicked!");
+        //Debug.Log("Quit button clicked!");
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
 #else
