@@ -6,6 +6,7 @@ public class TitleScreenSetup : MonoBehaviour
     [Header("Title Settings")]
 
     public Color titleColor = Color.white;
+    public Color titleColorBlack = Color.black;
     public Color buttonColor = new Color(0.2f, 0.2f, 0.2f, 0.8f);
 
     [Header("Background Settings")]
@@ -80,9 +81,9 @@ public class TitleScreenSetup : MonoBehaviour
         // 옵션 패널 내 버튼 (Sound, Keyboard, Description, Back)
         CreateText("OptionsTitle", optionPanel.transform, "OPTIONS", 48, titleColor, new Vector2(0, 200), new Vector2(400, 100));
         Button soundButton = CreateButton("SoundButton", optionPanel.transform, "Sound", new Vector2(0, 50), buttonColor);
-        Button keyboardButton = CreateButton("KeyboardButton", optionPanel.transform, "Keyboard", new Vector2(0, 0), buttonColor);
-        Button descriptionButton = CreateButton("DescriptionButton", optionPanel.transform, "Game Description", new Vector2(0, -50), buttonColor);
-        Button optionBackButton = CreateButton("OptionBackButton", optionPanel.transform, "BACK", new Vector2(0, -120), buttonColor);
+        Button keyboardButton = CreateButton("KeyboardButton", optionPanel.transform, "Keyboard", new Vector2(0, -20), buttonColor);
+        Button descriptionButton = CreateButton("DescriptionButton", optionPanel.transform, "Guide", new Vector2(0, -90), buttonColor);
+        Button optionBackButton = CreateButton("OptionBackButton", optionPanel.transform, "BACK", new Vector2(0, -180), buttonColor);
 
         // 사운드 패널 내용 (슬라이더 + 텍스트 + Back 버튼)
         CreateText("SoundTitle", soundPanel.transform, "Sound Settings", 48, titleColor, new Vector2(0, 150), new Vector2(400, 80));
@@ -93,17 +94,26 @@ public class TitleScreenSetup : MonoBehaviour
         // 키보드 패널 내용 (키 설명 텍스트 + Back 버튼)
         CreateText("KeyboardTitle", keyboardPanel.transform, "Keyboard Controls", 48, titleColor, new Vector2(0, 150), new Vector2(400, 80));
         CreateMultilineText("KeyboardDesc", keyboardPanel.transform,
-            "W / ↑ : Move Forward\nS / ↓ : Move Backward\nA / ← : Move Left\nD / → : Move Right\nSpace : Roll / Jump\nLeft Click : Attack",
-            24, titleColor, new Vector2(0, 0), new Vector2(500, 200));
-        Button keyboardBackButton = CreateButton("KeyboardBackButton", keyboardPanel.transform, "BACK", new Vector2(0, -120), buttonColor);
+            "W A S D  : Move\nShift : Sprint\nSpace : Roll \nE : Use Potion\nLeft Click : Attack -> RightClick : Combo Attack\nesc : Press 2 sec to Quick Game Quit\n" +
+            " ~ (`) : Press 2 sec to Quick Game Rrestart",
+            24, titleColorBlack, new Vector2(0, 0), new Vector2(500, 200));
+        Button keyboardBackButton = CreateButton("KeyboardBackButton", keyboardPanel.transform, "BACK", new Vector2(0, -200), buttonColor);
 
         // 설명 패널 내용 (게임 설명 텍스트 + Back 버튼)
-        CreateText("DescriptionTitle", descriptionPanel.transform, "Game Description", 48, titleColor, new Vector2(0, 150), new Vector2(400, 80));
+        CreateText("Guide", descriptionPanel.transform, "Guide", 48, titleColor, new Vector2(0, 150), new Vector2(400, 80));
         CreateMultilineText("DescriptionText", descriptionPanel.transform,
-            "The Hunter is an action adventure game where you explore vast lands, fight monsters, and improve your skills.\n\n" +
-            "Use various weapons and tactics to survive and conquer challenges.",
-            24, titleColor, new Vector2(0, 0), new Vector2(500, 200));
-        Button descriptionBackButton = CreateButton("DescriptionBackButton", descriptionPanel.transform, "BACK", new Vector2(0, -120), buttonColor);
+            "The Hunter는 10분에 제한시간 내에 몬스터를 사냥해야 하는 헌팅 게임입니다.\n" +
+            "먼저, 키보드 옵션을 읽어보세요.\n\n"+
+            "이 게임의 핵심은 몬스터의 패턴 파악과 치고 빠지는 전투입니다.\n" +
+            "좌클릭 혹은 좌클릭 이후 우클릭으로 콤보공격을 통해 몬스터에게 데미지를 입히고,\n" +
+            "뒤로 물러나거나 구르기의 무적 시간을 이용해 회피하는 등 몬스터의 공격을 피하세요.\n\n" +
+            "노란색의 스테미나바는 구르기와 달리기를 통해 소진되며, 자동으로 회복됩니다. 모두 소진시 탈진됩니다.\n" +
+            "초록색의 체력바는 몬스터에게 피격시 소진됩니다. 모두 소진시 게임오버이며, 포션을 사용해 회복하세요.\n" +
+            "왼쪽위의 시계는 10분의 제한시간입니다. 제한시간이 지나면 게임오버입니다.\n" +
+            "몬스터의 체력은 1000입니다. 이를 모두 소진시키면 클리어입니다.\n" 
+            ,
+            24, titleColorBlack, new Vector2(-200, 0), new Vector2(500, 200));
+        Button descriptionBackButton = CreateButton("DescriptionBackButton", descriptionPanel.transform, "BACK", new Vector2(0, -400), buttonColor);
 
         // 타이틀 매니저에 연결
         TitleScreenManager manager = titlePanel.AddComponent<TitleScreenManager>();
@@ -192,8 +202,11 @@ public class TitleScreenSetup : MonoBehaviour
         txt.color = color;
         txt.alignment = TextAnchor.UpperLeft;
         txt.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-    }
 
+        // 핵심 수정
+        txt.horizontalOverflow = HorizontalWrapMode.Overflow;  // 가로 자동 줄바꿈
+        txt.verticalOverflow = VerticalWrapMode.Overflow; // 세로 넘침 허용
+    }
     Button CreateButton(string name, Transform parent, string buttonText, Vector2 anchoredPos, Color color)
     {
         GameObject go = new GameObject(name);
