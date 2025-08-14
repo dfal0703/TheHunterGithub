@@ -62,6 +62,11 @@ public class CameraManager : MonoBehaviour
 
 	private void RotateCamera()//카메라 방향 돌리기
 	{
+		// 게임오버면 입력 무시
+		if (GameOverManager.IsGameOver)
+			return;
+		if (GameClearManager.IsGameClear)
+			return;
 		lookAngle = lookAngle + (inputManager.cameraInputX * cameraLookSpeed);
 		pivotAngle = pivotAngle - (inputManager.cameraInputY * cameraPivotSpeed);
 		pivotAngle = Mathf.Clamp(pivotAngle, minimumPivotAngle, maximumPivotAngle);//상하 회전제한

@@ -187,15 +187,12 @@ public class InputManager : MonoBehaviour // input 시스템 관련 관리.
     {
         if (!attackInput)
             return;
-
+        attackInput = false;
         // 타이틀 화면 활성화 시 공격 입력 무시
         if (isTitleActive)
         {
-            attackInput = false;
             return;
         }
-
-        attackInput = false;
 
         if (!attackAllowed || animatorManager.IsAttacking)
             return;

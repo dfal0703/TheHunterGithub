@@ -194,8 +194,10 @@ public class PlayerDamaged : MonoBehaviour
     void Die()
     {
         Debug.Log("플레이어 사망!");
-        // 게임 오버 처리 등 추가 가능
+        // 게임 오버 매니저 호출
+        GameOverManager.Instance.ShowGameOver();
     }
+
 
     // 애니메이션 이벤트에서 호출 (피격 애니메이션 시작 시점)
     public void OnDamageAnimationStart()

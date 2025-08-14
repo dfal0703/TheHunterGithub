@@ -135,9 +135,9 @@ TextureImporter:
       name: Item_select_body
       rect:
         serializedVersion: 2
-        x: 56
+        x: 86
         y: 15
-        width: 198
+        width: 163
         height: 128
       alignment: 0
       pivot: {x: 0.5, y: 0.5}

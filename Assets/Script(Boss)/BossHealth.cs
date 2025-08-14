@@ -24,6 +24,15 @@ public class BossHealth : MonoBehaviour
     private void Die()
     {
         Debug.Log("보스가 사망했습니다!");
-        // 사망 처리 추가 가능
+
+        // 게임 클리어 화면 띄우기
+        if (GameClearManager.Instance != null)
+        {
+            GameClearManager.Instance.ShowGameClear();
+        }
+        else
+        {
+            Debug.LogError("GameClearManager Instance가 없습니다!");
+        }
     }
 }

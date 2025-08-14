@@ -69,7 +69,7 @@ public class TitleScreenManager : MonoBehaviour
        
 
         // 버튼 이벤트 연결
-        startButton.onClick.AddListener(() => StartCoroutine(FadeOutAndStartGame()));
+        startButton.onClick.AddListener(() => StartCoroutine(FadeOutAndStartGame()));//72번쨰
         optionButton.onClick.AddListener(ShowOptions);
         quitButton.onClick.AddListener(QuitGame);
 

@@ -147,7 +147,7 @@ public class AnimatorManager : MonoBehaviour
 
         float snappedHorizontal;
         float snappedVertical;
-
+        inputManager.attackAllowed = true;
         // 입력값 스냅 처리 (0, ±0.5, ±1)
         if (horizontalMovement > 0 && horizontalMovement < 0.55f)
             snappedHorizontal = 0.5f;
@@ -214,8 +214,8 @@ public class AnimatorManager : MonoBehaviour
     // 피격 애니메이션 재생
     public void PlayDamageAnimation()
     {
-        if (IsAttacking || IsInCooldown())
-            ResetAttackState(); // 공격 상태 초기화 후 피격 처리
+        inputManager.attackAllowed = true;
+        ResetAttackState(); // 공격 상태 초기화 후 피격 처리
 
         animator.SetTrigger("Hit");
     }
