@@ -27,7 +27,7 @@ public class GameBGM : MonoBehaviour
         }
 
         audioSource.clip = gameBGM;
-        audioSource.volume = 0.25f;
+        audioSource.volume = 0.2f;
         audioSource.Play();
 
         //Debug.LogError("게임 BGM 재생 시작");

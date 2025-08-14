@@ -37,7 +37,7 @@ public class TitleScreenManager : MonoBehaviour
     private CanvasGroup titleCanvasGroup;
 
     [Header("BGM Settings")]
-    public float bgmFadeDuration = 1.5f; // BGM이 사라지는 시간 (초)
+    public float bgmFadeDuration = 3f; // BGM이 사라지는 시간 (초)
 
     public AudioClip titleSoundClip;
 
@@ -50,7 +50,7 @@ public class TitleScreenManager : MonoBehaviour
 
         if (audioSource != null && titleSoundClip != null)
         {
-            audioSource.volume = 0.8f;
+            audioSource.volume = 0.65f;
             audioSource.Play();
         }
 
@@ -184,7 +184,7 @@ public class TitleScreenManager : MonoBehaviour
         float elapsedUI = 0f;
         float elapsedBGM = 0f;
 
-        float startVolume = (audioSource != null) ? audioSource.volume : 0.8f;
+        float startVolume = (audioSource != null) ? audioSource.volume : 0.65f;
 
         while (elapsedUI < uiFadeDuration || elapsedBGM < bgmFadeDuration)
         {

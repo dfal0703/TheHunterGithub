@@ -2319,7 +2319,6 @@ MonoBehaviour:
   inputManager: {fileID: 0}
   bgmFadeDuration: 1.5
   titleSoundClip: {fileID: 8300000, guid: 571bbeeea590f1e4c92b1ef3535b8cd7, type: 3}
-  gameBGM: {fileID: 8300000, guid: 3a24048c06a3ff94abd63a64a341d2e0, type: 3}
 --- !u!114 &797560931
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2332,10 +2331,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe997f4af6e55d443b86587c929088de, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  gameTitle: THE HUNTER
   titleColor: {r: 1, g: 1, b: 1, a: 1}
   buttonColor: {r: 0.2, g: 0.2, b: 0.2, a: 0.8}
   backgroundSprite: {fileID: 1066068585, guid: 7ee1e7963dfd0b540bff031a7eaba070, type: 3}
+  myTitleSprite: {fileID: -1221649640, guid: e5ad3082dae8c14448b1415bf10c3580, type: 3}
 --- !u!4 &797560932
 Transform:
   m_ObjectHideFlags: 0
@@ -2358,7 +2357,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 797560929}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d3ebcde1ad292ae4bb395861f066a200, type: 3}
   m_Name: 
@@ -4318,6 +4317,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b5c4d786a638e2a47adf7a04d9a67fe8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  gameBGM: {fileID: 8300000, guid: 179fde67b13edb64e9aa1f83863cd8a4, type: 3}
 --- !u!4 &2019936837
 Transform:
   m_ObjectHideFlags: 0
@@ -4343,12 +4343,12 @@ AudioSource:
   m_Enabled: 1
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
-  m_audioClip: {fileID: 8300000, guid: 3a24048c06a3ff94abd63a64a341d2e0, type: 3}
-  m_Resource: {fileID: 8300000, guid: 3a24048c06a3ff94abd63a64a341d2e0, type: 3}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
   m_PlayOnAwake: 1
-  m_Volume: 1
+  m_Volume: 0.395
   m_Pitch: 1
-  Loop: 0
+  Loop: 1
   Mute: 0
   Spatialize: 0
   SpatializePostEffects: 0

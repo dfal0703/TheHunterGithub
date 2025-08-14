@@ -4,12 +4,15 @@ using UnityEngine.UI;
 public class TitleScreenSetup : MonoBehaviour
 {
     [Header("Title Settings")]
-    public string gameTitle = "THE HUNTER";
+
     public Color titleColor = Color.white;
     public Color buttonColor = new Color(0.2f, 0.2f, 0.2f, 0.8f);
 
     [Header("Background Settings")]
     [SerializeField] private Sprite backgroundSprite;
+
+    [Header("Title Settings")]
+    public Sprite myTitleSprite;
 
     private bool isCreated = false;
 
@@ -64,8 +67,10 @@ public class TitleScreenSetup : MonoBehaviour
         descriptionPanel.SetActive(false);
         ApplyBackground(descriptionPanel);
 
-        // 타이틀 텍스트
-        CreateText("TitleText", titlePanel.transform, gameTitle, 72, titleColor, new Vector2(0, 200), new Vector2(600, 150));
+        // 원래: CreateText("TitleText", titlePanel.transform, gameTitle, 72, titleColor, new Vector2(0, 200), new Vector2(600, 150));
+        // 변경 후:
+        CreateImage("TitleImage", titlePanel.transform, myTitleSprite, new Vector2(0, 200), new Vector2(900, 225));
+
 
         // 타이틀 버튼 (Start, Option, Quit)
         Button startButton = CreateButton("StartButton", titlePanel.transform, "START GAME", new Vector2(0, 50), buttonColor);
@@ -298,6 +303,19 @@ public class TitleScreenSetup : MonoBehaviour
             img.color = Color.white;
             img.type = Image.Type.Sliced;
         }
+    }
+    void CreateImage(string name, Transform parent, Sprite sprite, Vector2 anchoredPos, Vector2 size)
+    {
+        GameObject go = new GameObject(name);
+        go.transform.SetParent(parent, false);
+
+        RectTransform rt = go.AddComponent<RectTransform>();
+        rt.sizeDelta = size;
+        rt.anchoredPosition = anchoredPos;
+
+        Image img = go.AddComponent<Image>();
+        img.sprite = sprite;
+        img.preserveAspect = true;
     }
 
 }
