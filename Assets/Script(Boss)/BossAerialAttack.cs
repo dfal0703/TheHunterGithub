@@ -12,6 +12,7 @@ public class BossAerialAttack : MonoBehaviour
     private bool isAttacking = false;
 
     public System.Action onAerialAttackEnd;
+    public Material debugCircleMaterial; // 인스펙터에서 할당
 
     // 애니메이션 종료 이벤트 플래그
     private bool screamEnded = false;
@@ -99,10 +100,18 @@ public class BossAerialAttack : MonoBehaviour
 
         // 반투명 빨간색 머티리얼 설정
         Renderer rend = debugCircle.GetComponent<Renderer>();
-        if (rend != null)
+        if (debugCircleMaterial != null)
         {
+            rend.material = debugCircleMaterial; // 인스펙터에서 할당한 머티리얼 사용
+                                                 // 색상 어둡게 적용 (기존 색상 대비 50% 어둡게)
+            Color baseColor = rend.material.color;
+            rend.material.color = baseColor * 0.5f;
+        }
+        else
+        {
+            // 기존 fallback
             rend.material = new Material(Shader.Find("Standard"));
-            rend.material.color = new Color(1f, 0f, 0f, 0.5f);
+            rend.material.color = new Color(0.5f, 0.5f, 0.5f, 0.5f);
             rend.material.SetFloat("_Mode", 3); // Transparent
             rend.material.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
             rend.material.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
