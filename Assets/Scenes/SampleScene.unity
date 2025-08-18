@@ -4142,6 +4142,7 @@ MonoBehaviour:
   isDamaged: 0
   canBeDamaged: 1
   hpBar: {fileID: 946787509}
+  hpFillImage: {fileID: 498477957}
   potionCount: 5
   potionText: {fileID: 1262499291}
   isHealing: 0
@@ -4149,6 +4150,7 @@ MonoBehaviour:
   itemNameText: {fileID: 203430092}
   animatorManager: {fileID: 1848434975}
   hitSound: {fileID: 8300000, guid: 2fffb559e7d8e1e47b7cb66c7fdb7731, type: 3}
+  hpRect: {fileID: 946787508}
 --- !u!114 &1848434975
 MonoBehaviour:
   m_ObjectHideFlags: 0
