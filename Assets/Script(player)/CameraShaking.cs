@@ -13,7 +13,7 @@ public class CameraShaking : MonoBehaviour
     }
 
     // 외부에서 호출할 수 있는 흔들림 함수
-    public void Shake(float duration = 0.2f, float magnitude = 0.2f)
+    public void Shake(float duration = 0.5f, float magnitude = 0.5f)
     {
         // 이미 흔들림 중이면 초기화 후 새로 실행
         if (shakeCoroutine != null)

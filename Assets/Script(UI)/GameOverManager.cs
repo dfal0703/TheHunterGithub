@@ -77,6 +77,7 @@ public class GameOverManager : MonoBehaviour
         retryButton.onClick.AddListener(() =>
         {
             Time.timeScale = 1f;
+            IsGameOver = false;
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         });
 

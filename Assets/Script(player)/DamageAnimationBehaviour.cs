@@ -11,7 +11,7 @@ public class DamageAnimationBehaviour : StateMachineBehaviour
         CameraShaking shaker = Object.FindObjectOfType<CameraShaking>();
         if (shaker != null)
         {
-            shaker.Shake(0.3f, 1f); // 흔들림 지속시간, 강도
+            shaker.Shake(0.5f, 0.5f); // 흔들림 지속시간, 강도
         }
     }
 

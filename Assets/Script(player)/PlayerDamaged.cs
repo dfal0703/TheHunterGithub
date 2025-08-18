@@ -14,6 +14,8 @@ public class PlayerDamaged : MonoBehaviour
     private float currentCooldown = 0f;   // 현재 무적 쿨다운 시간
 
     public Slider hpBar;                  // HP바 슬라이더 연결용
+    public Image hpFillImage;              // 슬라이더 Fill 이미지 연결 (인스펙터에서 drag)
+    private Color originalFillColor;       // 원래 색 저장
 
     public int potionCount = 5;           // 포션 총 개수
     public TextMeshProUGUI potionText;   // UI에 표시할 포션 개수 텍스트
@@ -29,7 +31,10 @@ public class PlayerDamaged : MonoBehaviour
 
     public AudioClip hitSound;                // 피격 시 재생될 사운드
     private AudioSource audioSource;         // 오디오 소스
-    
+
+    public RectTransform hpRect;        // 체력바 RectTransform
+    private Vector3 originalPos;        // 원래 위치 저장
+    private Coroutine shakeRoutine;     // 흔들림 코루틴 중복 방지용
 
     void Start()
     {
@@ -48,6 +53,10 @@ public class PlayerDamaged : MonoBehaviour
             hpBar.maxValue = maxHp;
             hpBar.value = hp;
         }
+        if (hpFillImage != null)
+            originalFillColor = hpFillImage.color; // 원래 색 저장
+        if (hpRect != null)
+            originalPos = hpRect.localPosition;
         UpdatePotionUI();
         UpdateItemNameUI();
     }
@@ -103,8 +112,12 @@ public class PlayerDamaged : MonoBehaviour
 
         Debug.Log($"플레이어 피격! 현재 HP: {hp}");
 
-
-
+        // 피격 시 HP바 깜빡임 효과
+        if (hpFillImage != null)
+            StartCoroutine(FlashHpBar());
+        if (shakeRoutine != null)
+            StopCoroutine(shakeRoutine);
+        shakeRoutine = StartCoroutine(ShakeRoutine());
 
         playerLocomotion.CancelRollDueToDamage();
 
@@ -125,6 +138,33 @@ public class PlayerDamaged : MonoBehaviour
     }
 
 
+    private IEnumerator ShakeRoutine()
+    {
+        float duration = 0.5f;      // 흔들림 시간
+        float magnitude = 5f;       // 흔들림 강도
+        float elapsed = 0f;
+
+        while (elapsed < duration)
+        {
+            float x = Random.Range(-magnitude, magnitude);
+            float y = Random.Range(-magnitude, magnitude);
+            hpRect.localPosition = originalPos + new Vector3(x, y, 0f);
+
+            elapsed += Time.deltaTime;
+            yield return null;
+        }
+
+        // 원래 위치로 복구
+        hpRect.localPosition = originalPos;
+        shakeRoutine = null;
+    }
+
+    IEnumerator FlashHpBar()
+    {
+        hpFillImage.color = Color.red;   // 빨간색으로 변경
+        yield return new WaitForSeconds(0.5f); // 0.5초 유지
+        hpFillImage.color = originalFillColor; // 원래 색으로 복구
+    }
     IEnumerator DamageCooldown()
     {
         yield return new WaitForSeconds(damageCooldown);

@@ -78,6 +78,7 @@ public class GameClearManager : MonoBehaviour
         restartButton.onClick.AddListener(() =>
         {
             Time.timeScale = 1f;
+            IsGameClear = false;
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         });
 
