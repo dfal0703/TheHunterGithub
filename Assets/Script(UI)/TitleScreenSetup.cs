@@ -110,7 +110,7 @@ public class TitleScreenSetup : MonoBehaviour
             "노란색의 스테미나바는 구르기와 달리기를 통해 소진되며, 자동으로 회복됩니다. 모두 소진시 탈진됩니다.\n" +
             "초록색의 체력바는 몬스터에게 피격시 소진됩니다. 모두 소진시 게임오버이며, 포션을 사용해 회복하세요.\n" +
             "왼쪽위의 시계는 10분의 제한시간입니다. 제한시간이 지나면 게임오버입니다.\n" +
-            "몬스터의 체력은 1000입니다. 이를 모두 소진시키면 클리어입니다.\n" 
+            "몬스터의 체력은 1200입니다. 이를 모두 소진시키면 클리어입니다.\n" 
             ,
             24, titleColorBlack, new Vector2(-200, 0), new Vector2(500, 200));
         Button descriptionBackButton = CreateButton("DescriptionBackButton", descriptionPanel.transform, "BACK", new Vector2(0, -400), buttonColor);

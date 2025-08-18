@@ -30,6 +30,8 @@ public class AnimatorManager : MonoBehaviour
     public bool isComboed = false;        //이미 콤보 공격을 했는지
     public bool isComboing = false;
 
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioClip chargeSound;
 
     private void Awake()
     {
@@ -41,6 +43,15 @@ public class AnimatorManager : MonoBehaviour
 
         playerStamina = GetComponent<PlayerStamina>();
         playerDamaged = GetComponent<PlayerDamaged>();
+        // AudioSource 자동 연결 (없으면 경고)
+        if (audioSource == null)
+        {
+            audioSource = GetComponent<AudioSource>();
+            if (audioSource == null)
+            {
+                Debug.LogWarning("AnimatorManager: AudioSource가 연결되지 않았습니다. Inspector에서 할당해주세요.");
+            }
+        }
     }
 
     private void Update()
@@ -307,6 +318,18 @@ public class AnimatorManager : MonoBehaviour
         
         if (upperBodyLayerIndex != -1)
             animator.SetLayerWeight(upperBodyLayerIndex, 0f);
+    }
+
+    public void PlayChargeEffect()
+    {
+        if (audioSource != null && chargeSound != null)
+        {
+            audioSource.PlayOneShot(chargeSound);
+        }
+        else
+        {
+            Debug.LogWarning("AnimatorManager: Charge 사운드 재생 실패 (AudioSource 또는 AudioClip 누락)");
+        }
     }
 
     public void comboingEnd()
