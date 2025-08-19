@@ -46,28 +46,9 @@ public class TitleScreenManager : MonoBehaviour
 
     [Header("BGM Settings")]
     public float bgmFadeDuration = 3f; // BGM이 사라지는 시간 (초)
-    public AudioClip titleSoundClip;
 
-    private GameBGM gameBGMPlayer; // 게임 BGM 재생 전용 스크립트
-    private AudioSource audioSource; // 사운드 재생용 AudioSource
+    private GameBGM gameBGMPlayer; // 타이틀/게임 BGM 모두 관리
 
-    public void OnLookSliderChanged(float value)
-    {
-        CameraManager cam = FindObjectOfType<CameraManager>();
-        if (cam != null) cam.SetCameraLookSpeed(value);
-    }
-
-    public void OnPivotSliderChanged(float value)
-    {
-        CameraManager cam = FindObjectOfType<CameraManager>();
-        if (cam != null) cam.SetCameraPivotSpeed(value);
-    }
-
-    public void OnVolumeSliderChanged(float value)
-    {
-        AudioListener.volume = value;
-        PlayerPrefs.SetFloat("MasterVolume", value);
-    }
     void Awake()
     {
         gameBGMPlayer = FindObjectOfType<GameBGM>();
@@ -84,26 +65,27 @@ public class TitleScreenManager : MonoBehaviour
             cameraManager = FindObjectOfType<CameraManager>();
             if (cameraManager == null) Debug.LogError("CameraManager not found in scene!");
         }
-
-        // AudioSource 초기화
-        audioSource = GetComponent<AudioSource>();
-        if (audioSource == null) audioSource = gameObject.AddComponent<AudioSource>();
-        audioSource.clip = titleSoundClip;
-        audioSource.loop = true;
-        audioSource.playOnAwake = false;
     }
 
     void Start()
     {
         Time.timeScale = 0f;
 
-        if (audioSource != null && titleSoundClip != null)
+        // 마스터 볼륨 불러오기
+        float savedVolume = PlayerPrefs.GetFloat("MasterVolume", 1f);
+        AudioListener.volume = savedVolume;
+
+        // 타이틀 BGM 재생
+        if (gameBGMPlayer != null)
         {
-            audioSource.volume = 0.65f;
-            audioSource.Play();
+            gameBGMPlayer.PlayTitleBgm();
+            // 타이틀 BGM 볼륨 적용
+            AudioSource bgmAudio = gameBGMPlayer.GetAudioSource();
+            if (bgmAudio != null)
+                bgmAudio.volume = savedVolume; // 저장된 볼륨 반영
         }
 
-        // CanvasGroup 컴포넌트 가져오기 또는 추가
+        // CanvasGroup 초기화
         if (titlePanel != null)
         {
             titleCanvasGroup = titlePanel.GetComponent<CanvasGroup>();
@@ -142,9 +124,31 @@ public class TitleScreenManager : MonoBehaviour
         lookSlider.onValueChanged.AddListener((value) => cameraManager.SetCameraLookSpeed(value));
         pivotSlider.onValueChanged.AddListener((value) => cameraManager.SetCameraPivotSpeed(value));
 
+        // 볼륨 슬라이더 초기값 적용
+        Slider volumeSlider = soundPanel?.GetComponentInChildren<Slider>();
+        if (volumeSlider != null)
+            volumeSlider.value = savedVolume;
+
         ShowTitle();
         HideOptions();
         HideAllSubPanels();
+    }
+
+
+    public void OnLookSliderChanged(float value)
+    {
+        if (cameraManager != null) cameraManager.SetCameraLookSpeed(value);
+    }
+
+    public void OnPivotSliderChanged(float value)
+    {
+        if (cameraManager != null) cameraManager.SetCameraPivotSpeed(value);
+    }
+
+    public void OnVolumeSliderChanged(float value)
+    {
+        AudioListener.volume = value;
+        PlayerPrefs.SetFloat("MasterVolume", value);
     }
 
     void ShowTitle() => SetPanelActive(titlePanel, true);
@@ -189,15 +193,15 @@ public class TitleScreenManager : MonoBehaviour
 
     IEnumerator FadeOutAndStartGame()
     {
-        GameObject bgmObject = GameObject.Find("TitleEx");
-        AudioSource bgmAudio = bgmObject?.GetComponent<AudioSource>();
         startButton.interactable = false;
         yield return new WaitForSecondsRealtime(1f);
 
         float uiFadeDuration = 3f;
         float elapsedUI = 0f;
         float elapsedBGM = 0f;
-        float startVolume = (audioSource != null) ? audioSource.volume : 0.65f;
+
+        AudioSource bgmAudio = gameBGMPlayer?.GetAudioSource();
+        float startVolume = (bgmAudio != null) ? bgmAudio.volume : 0.65f;
 
         while (elapsedUI < uiFadeDuration || elapsedBGM < bgmFadeDuration)
         {
@@ -224,11 +228,12 @@ public class TitleScreenManager : MonoBehaviour
         }
 
         if (bgmAudio != null && bgmAudio.isPlaying) bgmAudio.Stop();
-        if (bgmObject != null) Destroy(bgmObject);
 
         Time.timeScale = 1f;
         HideTitle();
         inputManager?.ClearAllInputs();
+
+        // 게임 BGM 재생
         gameBGMPlayer?.PlayGameBgm();
     }
 
@@ -241,4 +246,3 @@ public class TitleScreenManager : MonoBehaviour
 #endif
     }
 }
-

@@ -2370,7 +2370,6 @@ MonoBehaviour:
   lookSlider: {fileID: 0}
   pivotSlider: {fileID: 0}
   bgmFadeDuration: 1.5
-  titleSoundClip: {fileID: 8300000, guid: 571bbeeea590f1e4c92b1ef3535b8cd7, type: 3}
 --- !u!114 &797560931
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4626,6 +4625,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   gameBGM: {fileID: 8300000, guid: 179fde67b13edb64e9aa1f83863cd8a4, type: 3}
+  titleBGM: {fileID: 8300000, guid: 571bbeeea590f1e4c92b1ef3535b8cd7, type: 3}
 --- !u!4 &2019936837
 Transform:
   m_ObjectHideFlags: 0

@@ -2,7 +2,8 @@ using UnityEngine;
 
 public class GameBGM : MonoBehaviour
 {
-    public AudioClip gameBGM; // 게임 BGM 오디오 클립을 인스펙터에서 할당하세요
+    public AudioClip gameBGM;      // 게임 BGM
+    public AudioClip titleBGM;     // 타이틀 BGM
 
     private AudioSource audioSource;
 
@@ -18,19 +19,25 @@ public class GameBGM : MonoBehaviour
 
     public void PlayGameBgm()
     {
-        //Debug.LogError("PlayGameBgm() 호출됨"); // 무조건 보이도록 Error 로그로
+        PlayBgmClip(gameBGM, 0.2f);
+    }
 
-        if (gameBGM == null)
+    public void PlayTitleBgm()
+    {
+        PlayBgmClip(titleBGM, 0.65f);
+    }
+
+    private void PlayBgmClip(AudioClip clip, float volume)
+    {
+        if (clip == null)
         {
-            Debug.LogError("Game BGM AudioClip이 할당되어 있지 않습니다!");
+            Debug.LogError("BGM AudioClip이 할당되어 있지 않습니다!");
             return;
         }
 
-        audioSource.clip = gameBGM;
-        audioSource.volume = 0.2f;
+        audioSource.clip = clip;
+        audioSource.volume = volume;
         audioSource.Play();
-
-        //Debug.LogError("게임 BGM 재생 시작");
     }
 
     public void Stop()
@@ -38,4 +45,6 @@ public class GameBGM : MonoBehaviour
         if (audioSource.isPlaying)
             audioSource.Stop();
     }
+
+    public AudioSource GetAudioSource() => audioSource;
 }
