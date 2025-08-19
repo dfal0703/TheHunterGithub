@@ -240,7 +240,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bf8f944dcd05d624e98ce55f24e619d7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  maxHealth: 10
+  maxHealth: 1200
 --- !u!114 &73797501
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2351,18 +2351,24 @@ MonoBehaviour:
   soundPanel: {fileID: 0}
   keyboardPanel: {fileID: 0}
   descriptionPanel: {fileID: 0}
+  sensitivityPanel: {fileID: 0}
   startButton: {fileID: 0}
   optionButton: {fileID: 0}
   quitButton: {fileID: 0}
   optionBackButton: {fileID: 0}
+  sensitivityButton: {fileID: 0}
   soundButton: {fileID: 0}
   keyboardButton: {fileID: 0}
   descriptionButton: {fileID: 0}
   soundBackButton: {fileID: 0}
   keyboardBackButton: {fileID: 0}
   descriptionBackButton: {fileID: 0}
+  sensitivityBackButton: {fileID: 0}
   gameSceneName: SampleScene
   inputManager: {fileID: 0}
+  cameraManager: {fileID: 0}
+  lookSlider: {fileID: 0}
+  pivotSlider: {fileID: 0}
   bgmFadeDuration: 1.5
   titleSoundClip: {fileID: 8300000, guid: 571bbeeea590f1e4c92b1ef3535b8cd7, type: 3}
 --- !u!114 &797560931
