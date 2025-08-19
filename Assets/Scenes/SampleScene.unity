@@ -228,6 +228,7 @@ MonoBehaviour:
   dashSpeed: 22.5
   dashDuration: 0.7
   isDashing: 0
+  windSound: {fileID: 8300000, guid: 9a6401b88e1cf4e4781713778997f744, type: 3}
 --- !u!114 &73797498
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -260,7 +261,7 @@ MonoBehaviour:
   waitAfterBasicAttack: 3.5
   waitAfterDash: 6
   waitAfterTailAttack: 4
-  roarSound: {fileID: 8300000, guid: ad66b115e8e81274c86dfe0150f06a3a, type: 3}
+  roarSound: {fileID: 8300000, guid: 0c087472cb3a841458f30f9eadbbd6e3, type: 3}
 --- !u!195 &73797502
 NavMeshAgent:
   m_ObjectHideFlags: 0
@@ -296,6 +297,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   attackCollider: {fileID: 2081908570}
+  biteSound: {fileID: 8300000, guid: 9d5249951aecbf04abfb6bdfc372e72b, type: 3}
 --- !u!114 &73797507
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -309,6 +311,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   tailCollider: {fileID: 987100640}
+  whipSound: {fileID: 8300000, guid: 03f3cdd71f393d446a0afcc399419271, type: 3}
 --- !u!136 &73797508
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -4155,7 +4158,7 @@ MonoBehaviour:
   itemNameText: {fileID: 203430092}
   animatorManager: {fileID: 1848434975}
   hitSound: {fileID: 8300000, guid: 2fffb559e7d8e1e47b7cb66c7fdb7731, type: 3}
-  healSound: {fileID: 8300000, guid: 5ee365ed8791ccf40b16d5e0c4449693, type: 3}
+  healSound: {fileID: 8300000, guid: 10137f57c2c78f544a36fbf23ece7699, type: 3}
   hpRect: {fileID: 946787508}
 --- !u!114 &1848434975
 MonoBehaviour:
@@ -4176,6 +4179,7 @@ MonoBehaviour:
   isComboing: 0
   audioSource: {fileID: 2019936838}
   chargeSound: {fileID: 8300000, guid: 5ee365ed8791ccf40b16d5e0c4449693, type: 3}
+  SmashSoundP: {fileID: 8300000, guid: 82f4074d3f56f8f4fbd75d9147cac3f4, type: 3}
 --- !u!114 &1848434976
 MonoBehaviour:
   m_ObjectHideFlags: 0
