@@ -1,118 +1,111 @@
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
+
 public class CameraManager : MonoBehaviour
 {
-	InputManager inputManager;
+    InputManager inputManager;
 
+    public Transform targetTransform;   // 따라갈 타겟
+    public Transform cameraPivot;       // 카메라 피벗
+    private float defaultPosition;      // 기본 z축 거리
+    public Transform cameraTransform;   // 실제 카메라
+    public LayerMask collisonLayers;    // 충돌 레이어
 
-	public Transform targetTransform;   //the object the camera will follow
-	public Transform cameraPivot;       //The object the camera uses to pivot(look up and down)
-	private float defaultPosition;      //기본위치(카메라에서 사용)
-	public Transform cameraTransform;   //실제 카메라 오브젝트의 위치
-	public LayerMask collisonLayers;    //카메라와 충돌시키기를 원하는 레이어
-	private Vector3 cameraFollowVelocity = Vector3.zero;
-	private Vector3 cameraVectorPosition;   //카메라의 벡터위치
+    private Vector3 cameraFollowVelocity = Vector3.zero;
+    private Vector3 cameraVectorPosition;
 
-	public float cameraCollisionOffSet = 0.4f;  //카메라 충돌시 얼마나 튕겨나갈지?
-	public float minimumCollisionOffSet = 0.5f; //위에거 최소제한
-	public float cameraCollisonRadius = 2;      //카메라 충돌 반지름 설정
-	public float cameraFollowSpeed = 0.2f;      //카메라 따라가는 속도
-	public float cameraLookSpeed = 0.03f;       //카메라 돌아가는 속도
-	public float cameraPivotSpeed = 0.03f;
+    public float cameraCollisionOffSet = 0.4f;   // 카메라 충돌 시 튕김
+    public float minimumCollisionOffSet = 0.5f;  // 최소 거리
+    public float cameraCollisonRadius = 2f;      // 충돌 구 반지름
+    public float cameraFollowSpeed = 0.2f;       // 따라가는 속도
 
-	public float lookAngle;     //카메라 수직 회전
-	public float pivotAngle;    //카메라 수평 회전
-	public float minimumPivotAngle = -35;//최소 상하 회전제한
-	public float maximumPivotAngle = 35;//최대 상하 회전제한
+    public float cameraLookSpeed = 0.03f;        // 카메라 회전 속도
+    public float cameraPivotSpeed = 0.03f;       // 카메라 상하 회전 속도
 
-	private void Awake()
-	{
-		inputManager = FindAnyObjectByType<InputManager>();//뭔지 잘 모름..
-		targetTransform = FindAnyObjectByType<PlayerManager>().transform;//뭔지 잘 모름..
-																		 //duplicated 때문에 FindObjectOfType 대신 FindAnyObjectByType 사용
-		cameraTransform = Camera.main.transform;
-		defaultPosition = cameraTransform.localPosition.z;//카메라의 z축 거리. (뒤쪽)
+    public float lookAngle;     // 수평 회전
+    public float pivotAngle;    // 수직 회전
+    public float minimumPivotAngle = -35f;
+    public float maximumPivotAngle = 35f;
 
+    private void Awake()
+    {
+        cameraLookSpeed = PlayerPrefs.GetFloat("CameraLookSpeed", 0.03f);
+        cameraPivotSpeed = PlayerPrefs.GetFloat("CameraPivotSpeed", 0.03f);
+        inputManager = FindAnyObjectByType<InputManager>();
+        targetTransform = FindAnyObjectByType<PlayerManager>().transform;
+        cameraTransform = Camera.main.transform;
+        defaultPosition = cameraTransform.localPosition.z;
+    }
 
-	}
+    public void HandleAllCameraMovement()
+    {
+        FollowTarget();
+        RotateCamera();
+        HandleCameraCollision();
+    }
 
-	public void HandleAllCameraMovement()//따라가기와 방향돌리기 통합
-	{
-		FollowTarget();
-		RotateCamera();
-		HandleCameraCollision();
-	}
+    private void FollowTarget()
+    {
+        float heightOffset = 4.0f;
+        Vector3 followTarget = targetTransform.position + new Vector3(0, heightOffset, 0);
+        Vector3 targetPosition = Vector3.SmoothDamp(
+            transform.position,
+            followTarget,
+            ref cameraFollowVelocity,
+            cameraFollowSpeed);
+        transform.position = targetPosition;
+    }
 
-	private void FollowTarget()//타켓 따라가기
-	{
-		float heightOffset = 4.0f; // 플레이어보다 4 위
-		Vector3 followTarget = targetTransform.position + new Vector3(0, heightOffset, 0);
+    private void RotateCamera()
+    {
+        if (GameOverManager.IsGameOver || GameClearManager.IsGameClear) return;
 
-		Vector3 targetPosition = Vector3.SmoothDamp(
-			transform.position,
-			followTarget,
-			ref cameraFollowVelocity,
-			cameraFollowSpeed);
+        lookAngle += inputManager.cameraInputX * cameraLookSpeed;
+        pivotAngle -= inputManager.cameraInputY * cameraPivotSpeed;
+        pivotAngle = Mathf.Clamp(pivotAngle, minimumPivotAngle, maximumPivotAngle);
 
-		transform.position = targetPosition;
+        Vector3 rotation = Vector3.zero;
+        rotation.y = lookAngle;
+        transform.rotation = Quaternion.Euler(rotation);
 
+        rotation = Vector3.zero;
+        rotation.x = pivotAngle;
+        cameraPivot.localRotation = Quaternion.Euler(rotation);
+    }
 
-	}
+    private void HandleCameraCollision()
+    {
+        float targetPosition = defaultPosition;
+        RaycastHit hit;
 
-	private void RotateCamera()//카메라 방향 돌리기
-	{
-		// 게임오버면 입력 무시
-		if (GameOverManager.IsGameOver)
-			return;
-		if (GameClearManager.IsGameClear)
-			return;
-		lookAngle = lookAngle + (inputManager.cameraInputX * cameraLookSpeed);
-		pivotAngle = pivotAngle - (inputManager.cameraInputY * cameraPivotSpeed);
-		pivotAngle = Mathf.Clamp(pivotAngle, minimumPivotAngle, maximumPivotAngle);//상하 회전제한
+        Vector3 direction = cameraTransform.position - cameraPivot.position;
+        direction.Normalize();
 
-		Vector3 rotation = Vector3.zero;
-		rotation.y = lookAngle;
-		Quaternion targetRotation = Quaternion.Euler(rotation);
-		transform.rotation = targetRotation;
+        if (Physics.SphereCast(cameraPivot.position, cameraCollisonRadius, direction, out hit, Mathf.Abs(defaultPosition), collisonLayers))
+        {
+            float distance = Vector3.Distance(cameraPivot.position, hit.point);
+            targetPosition = -(distance - cameraCollisionOffSet);
+        }
 
-		rotation = Vector3.zero;
-		rotation.x = pivotAngle;
-		targetRotation = Quaternion.Euler(rotation);
-		cameraPivot.localRotation = targetRotation;
+        if (Mathf.Abs(targetPosition) < minimumCollisionOffSet)
+            targetPosition = -minimumCollisionOffSet;
 
-	}
+        cameraVectorPosition.z = Mathf.Lerp(cameraTransform.localPosition.z, targetPosition, 0.2f);
+        cameraTransform.localPosition = cameraVectorPosition;
+    }
 
-	private void HandleCameraCollision()
-	{
-		float targetPosition = defaultPosition;
-		RaycastHit hit;
+    // -----------------------------
+    // 감도 슬라이더에서 값을 안전하게 변경하는 함수
+    public void SetCameraLookSpeed(float value)
+    {
+        cameraLookSpeed = value;
+        PlayerPrefs.SetFloat("CameraLookSpeed", value); // 저장
+    }
 
-		// 카메라 피벗 → 실제 카메라 방향 벡터 계산
-		Vector3 direction = cameraTransform.position - cameraPivot.position;
-		direction.Normalize();
-
-		// 충돌 감지 (스피어캐스트)
-		if (Physics.SphereCast(
-			cameraPivot.position,              // 시작점
-			cameraCollisonRadius,              // 구의 반지름
-			direction,                         // 방향
-			out hit,                           // 충돌 정보 저장
-			Mathf.Abs(defaultPosition),        // 최대 거리 (카메라 거리)
-			collisonLayers))                   // 충돌 레이어
-		{
-			float distance = Vector3.Distance(cameraPivot.position, hit.point);
-			targetPosition = -(distance - cameraCollisionOffSet); //  음수 방향으로 이동
-		}
-
-		// 너무 가까이 붙는 것 방지
-		if (Mathf.Abs(targetPosition) < minimumCollisionOffSet)
-		{
-			targetPosition = -minimumCollisionOffSet; //  항상 음수로 유지
-		}
-
-		// 카메라 z 위치 보간(?) 이동
-		cameraVectorPosition.z = Mathf.Lerp(cameraTransform.localPosition.z, targetPosition, 0.2f);
-		cameraTransform.localPosition = cameraVectorPosition;
-	}
+    public void SetCameraPivotSpeed(float value)
+    {
+        cameraPivotSpeed = value;
+        PlayerPrefs.SetFloat("CameraPivotSpeed", value); // 저장
+    }
 }

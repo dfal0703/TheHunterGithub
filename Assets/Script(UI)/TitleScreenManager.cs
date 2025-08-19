@@ -12,6 +12,7 @@ public class TitleScreenManager : MonoBehaviour
     public GameObject soundPanel;
     public GameObject keyboardPanel;
     public GameObject descriptionPanel;
+    public GameObject sensitivityPanel; // 새로 추가: 감도 조절 패널
 
     [Header("Title Buttons")]
     public Button startButton;
@@ -20,6 +21,7 @@ public class TitleScreenManager : MonoBehaviour
 
     [Header("Option Buttons")]
     public Button optionBackButton;
+    public Button sensitivityButton; // 새로 추가: 감도 버튼
 
     public Button soundButton;
     public Button keyboardButton;
@@ -29,20 +31,67 @@ public class TitleScreenManager : MonoBehaviour
     public Button soundBackButton;
     public Button keyboardBackButton;
     public Button descriptionBackButton;
+    public Button sensitivityBackButton; // 새로 추가: 감도 패널 뒤로가기
 
     [Header("Game Settings")]
     public string gameSceneName = "SampleScene";
     public InputManager inputManager;
+    public CameraManager cameraManager; // 감도 조절 연동용
+
+    [Header("Sensitivity Slider")]
+    public Slider lookSlider;
+    public Slider pivotSlider;
 
     private CanvasGroup titleCanvasGroup;
 
     [Header("BGM Settings")]
     public float bgmFadeDuration = 3f; // BGM이 사라지는 시간 (초)
-
     public AudioClip titleSoundClip;
 
     private GameBGM gameBGMPlayer; // 게임 BGM 재생 전용 스크립트
-    private AudioSource audioSource;                 // 사운드 재생용 AudioSource
+    private AudioSource audioSource; // 사운드 재생용 AudioSource
+
+    public void OnLookSliderChanged(float value)
+    {
+        CameraManager cam = FindObjectOfType<CameraManager>();
+        if (cam != null) cam.SetCameraLookSpeed(value);
+    }
+
+    public void OnPivotSliderChanged(float value)
+    {
+        CameraManager cam = FindObjectOfType<CameraManager>();
+        if (cam != null) cam.SetCameraPivotSpeed(value);
+    }
+
+    public void OnVolumeSliderChanged(float value)
+    {
+        AudioListener.volume = value;
+        PlayerPrefs.SetFloat("MasterVolume", value);
+    }
+    void Awake()
+    {
+        gameBGMPlayer = FindObjectOfType<GameBGM>();
+        if (gameBGMPlayer == null) Debug.LogError("GameBGM 컴포넌트를 가진 오브젝트를 찾지 못했습니다!");
+
+        if (inputManager == null)
+        {
+            inputManager = FindObjectOfType<InputManager>();
+            if (inputManager == null) Debug.LogError("InputManager not found in scene!");
+        }
+
+        if (cameraManager == null)
+        {
+            cameraManager = FindObjectOfType<CameraManager>();
+            if (cameraManager == null) Debug.LogError("CameraManager not found in scene!");
+        }
+
+        // AudioSource 초기화
+        audioSource = GetComponent<AudioSource>();
+        if (audioSource == null) audioSource = gameObject.AddComponent<AudioSource>();
+        audioSource.clip = titleSoundClip;
+        audioSource.loop = true;
+        audioSource.playOnAwake = false;
+    }
 
     void Start()
     {
@@ -66,72 +115,40 @@ public class TitleScreenManager : MonoBehaviour
                 titleCanvasGroup.blocksRaycasts = true;
             }
         }
-       
 
         // 버튼 이벤트 연결
-        startButton.onClick.AddListener(() => StartCoroutine(FadeOutAndStartGame()));//72번쨰
+        startButton.onClick.AddListener(() => StartCoroutine(FadeOutAndStartGame()));
         optionButton.onClick.AddListener(ShowOptions);
         quitButton.onClick.AddListener(QuitGame);
-
         optionBackButton.onClick.AddListener(HideOptions);
 
         soundButton.onClick.AddListener(() => ShowSubPanel(soundPanel));
         keyboardButton.onClick.AddListener(() => ShowSubPanel(keyboardPanel));
         descriptionButton.onClick.AddListener(() => ShowSubPanel(descriptionPanel));
+        sensitivityButton.onClick.AddListener(() => ShowSubPanel(sensitivityPanel));
 
         soundBackButton.onClick.AddListener(() => HideSubPanel(soundPanel));
         keyboardBackButton.onClick.AddListener(() => HideSubPanel(keyboardPanel));
         descriptionBackButton.onClick.AddListener(() => HideSubPanel(descriptionPanel));
+        sensitivityBackButton.onClick.AddListener(() => HideSubPanel(sensitivityPanel));
+
+        // 슬라이더 값 초기화
+        if (cameraManager != null)
+        {
+            lookSlider.value = cameraManager.cameraLookSpeed;
+            pivotSlider.value = cameraManager.cameraPivotSpeed;
+        }
+
+        lookSlider.onValueChanged.AddListener((value) => cameraManager.SetCameraLookSpeed(value));
+        pivotSlider.onValueChanged.AddListener((value) => cameraManager.SetCameraPivotSpeed(value));
 
         ShowTitle();
         HideOptions();
         HideAllSubPanels();
     }
 
-    void Awake()
-    {
-
-        gameBGMPlayer = FindObjectOfType<GameBGM>();
-        if (gameBGMPlayer == null)
-        {
-            Debug.LogError("GameBGM 컴포넌트를 가진 오브젝트를 찾지 못했습니다!");
-        }
-        else
-        {
-            //Debug.LogError("GameBGM 컴포넌트 찾음: " + gameBGMPlayer.gameObject.name);
-            //Debug.LogError(gameBGMPlayer != null ? "gameBGMPlayer null 아님" : "gameBGMPlayer null임");
-            //Debug.LogError(gameBGMPlayer.GetType().ToString());
-        }
-        if (inputManager == null)
-        {
-            inputManager = FindObjectOfType<InputManager>();
-            if (inputManager == null)
-            {
-                Debug.LogError("InputManager not found in scene!");
-            }
-        }
-
-        // AudioSource 초기화
-        audioSource = GetComponent<AudioSource>();
-        if (audioSource == null)
-        {
-            audioSource = gameObject.AddComponent<AudioSource>();
-        }
-
-        // 기본 설정
-        audioSource.clip = titleSoundClip;
-        audioSource.loop = true;
-        audioSource.playOnAwake = false;
- 
-  
-    }
-
     void ShowTitle() => SetPanelActive(titlePanel, true);
-    void HideTitle()
-    {
-        SetPanelActive(titlePanel, false);
-
-    }
+    void HideTitle() => SetPanelActive(titlePanel, false);
 
     void ShowOptions()
     {
@@ -162,36 +179,30 @@ public class TitleScreenManager : MonoBehaviour
         SetPanelActive(soundPanel, false);
         SetPanelActive(keyboardPanel, false);
         SetPanelActive(descriptionPanel, false);
+        SetPanelActive(sensitivityPanel, false);
     }
 
     void SetPanelActive(GameObject panel, bool active)
     {
-        if (panel != null)
-            panel.SetActive(active);
+        if (panel != null) panel.SetActive(active);
     }
 
     IEnumerator FadeOutAndStartGame()
     {
         GameObject bgmObject = GameObject.Find("TitleEx");
-        AudioSource bgmAudio = bgmObject.GetComponent<AudioSource>();
-        // Start 버튼 중복 클릭 방지
+        AudioSource bgmAudio = bgmObject?.GetComponent<AudioSource>();
         startButton.interactable = false;
-
-        // 페이드 시작 전 1초 대기
         yield return new WaitForSecondsRealtime(1f);
 
-        float uiFadeDuration = 3f; // 화면 페이드 시간
+        float uiFadeDuration = 3f;
         float elapsedUI = 0f;
         float elapsedBGM = 0f;
-
         float startVolume = (audioSource != null) ? audioSource.volume : 0.65f;
 
         while (elapsedUI < uiFadeDuration || elapsedBGM < bgmFadeDuration)
         {
-            if (inputManager != null)
-                inputManager.ClearAllInputs();
+            inputManager?.ClearAllInputs();
 
-            // 화면 페이드
             if (elapsedUI < uiFadeDuration)
             {
                 elapsedUI += Time.unscaledDeltaTime;
@@ -203,7 +214,6 @@ public class TitleScreenManager : MonoBehaviour
                 }
             }
 
-            // BGM 페이드
             if (bgmAudio != null && elapsedBGM < bgmFadeDuration)
             {
                 elapsedBGM += Time.unscaledDeltaTime;
@@ -211,46 +221,19 @@ public class TitleScreenManager : MonoBehaviour
             }
 
             yield return null;
-        }  
-        //bgm종료
-        if (bgmAudio != null && bgmAudio.isPlaying)
-        {
-            bgmAudio.Stop();
         }
-        if (bgmObject != null)
-        {
-            Destroy(bgmObject);
-        }
-        // 페이드 완료 후 게임 재개
+
+        if (bgmAudio != null && bgmAudio.isPlaying) bgmAudio.Stop();
+        if (bgmObject != null) Destroy(bgmObject);
+
         Time.timeScale = 1f;
         HideTitle();
-
-
-        //Debug.Log("Title screen faded out. Game started!");
-        //Debug.Log("Fade finished. inputManager is null? " + (inputManager == null));
-        if (inputManager != null)
-        {
-            inputManager.ClearAllInputs();
-        }
-
-        //Debug.Log("Trying to play game BGM...");
-        if (gameBGMPlayer != null)
-        {
-            //Debug.Log("진입중");
-            //Debug.Log($"gameBGMPlayer 오브젝트 이름: {gameBGMPlayer.gameObject.name}");
-            //Debug.Log($"gameBGMPlayer.gameBGM: {(gameBGMPlayer.gameBGM == null ? "null" : "Assigned")}");
-
-            gameBGMPlayer.PlayGameBgm();
-        }
-        else
-        {
-            Debug.LogError("GameBGM Instance is null");
-        }
+        inputManager?.ClearAllInputs();
+        gameBGMPlayer?.PlayGameBgm();
     }
 
     public void QuitGame()
     {
-        //Debug.Log("Quit button clicked!");
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
 #else
@@ -258,3 +241,4 @@ public class TitleScreenManager : MonoBehaviour
 #endif
     }
 }
+
