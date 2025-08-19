@@ -32,6 +32,7 @@ public class AnimatorManager : MonoBehaviour
 
     [SerializeField] private AudioSource audioSource;
     [SerializeField] private AudioClip chargeSound;
+    [SerializeField] private AudioClip SmashSoundP;  // 콤보 공격 사운드
 
     private void Awake()
     {
@@ -345,4 +346,15 @@ public class AnimatorManager : MonoBehaviour
 	{
         isComboed = false;
 	}
+    public void ComboSound()
+    {
+        if (audioSource != null && SmashSoundP != null)
+        {
+            audioSource.PlayOneShot(SmashSoundP);
+        }
+        else
+        {
+            Debug.LogWarning("AnimatorManager: SmashSoundP 재생 실패 (AudioSource 또는 AudioClip 누락)");
+        }
+    }
 }

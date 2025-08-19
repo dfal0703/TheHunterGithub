@@ -11,6 +11,10 @@ public class BossBasicAttack : MonoBehaviour
 
     public System.Action onAttackEnd; // 공격 종료 시 호출될 델리게이트
 
+    public AudioClip biteSound;      // 기본 공격 사운드
+    private AudioSource audioSource; // 오디오 소스
+
+
     void Start()
     {
         animator = GetComponent<Animator>();
@@ -18,6 +22,11 @@ public class BossBasicAttack : MonoBehaviour
         // 시작 시 콜라이더 비활성화
         if (attackCollider != null)
             attackCollider.enabled = false;
+
+        // 오디오 소스 초기화
+        audioSource = GetComponent<AudioSource>();
+        if (audioSource == null)
+            audioSource = gameObject.AddComponent<AudioSource>();
     }
 
     // 외부에서 공격을 요청할 때 호출
@@ -29,6 +38,11 @@ public class BossBasicAttack : MonoBehaviour
         hasHit = false;
         animator.SetTrigger("BasicAttack");
         //Debug.Log("기본공격 시작");
+        // ------------------ 공격 시작 시 Bite 사운드 재생 (OneShot) ------------------
+        if (biteSound != null && audioSource != null)
+        {
+            audioSource.PlayOneShot(biteSound);
+        }
     }
 
     // 애니메이션 이벤트에서 호출됨 (공격 시작 타이밍)

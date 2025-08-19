@@ -18,10 +18,18 @@ public class BossDash : MonoBehaviour
 
     public System.Action onDashEnd;        // 돌진 종료 콜백
 
+    public AudioClip windSound;            // 돌진 바람 소리
+    private AudioSource audioSource;       // 오디오 소스
+
     void Start()
     {
         rb = GetComponent<Rigidbody>();
         animator = GetComponent<Animator>();
+
+        // 오디오 소스 초기화
+        audioSource = GetComponent<AudioSource>();
+        if (audioSource == null)
+            audioSource = gameObject.AddComponent<AudioSource>();
     }
 
     void Update()
@@ -68,9 +76,15 @@ public class BossDash : MonoBehaviour
             animator.SetTrigger("Defend");
         }
 
+        if (windSound != null && audioSource != null)
+        {
+            audioSource.clip = windSound;
+            audioSource.loop = true;
+            audioSource.Play();
+        }
         // Defend 애니메이션 재생 시간 대기 (예: 0.7초)
         yield return new WaitForSeconds(1f);
-
+        
         StartDash();
         isPreparingDash = false;
     }
@@ -82,6 +96,8 @@ public class BossDash : MonoBehaviour
         hasHit = false;
         dashTimer = dashDuration;
         dashDirection = transform.forward;
+        // ------------------ 돌진 시작 시 바람 소리 재생 ------------------
+        
     }
 
     // 돌진 종료 처리
@@ -89,6 +105,14 @@ public class BossDash : MonoBehaviour
     {
         isDashing = false;
         rb.linearVelocity = Vector3.zero;
+
+        // ------------------ 돌진 종료 시 바람 소리 정지 ------------------
+        if (audioSource != null && audioSource.clip == windSound)
+        {
+            audioSource.Stop();
+            audioSource.loop = false;
+            audioSource.clip = null;
+        }
 
         StartCoroutine(DelayToIdle(1.0f)); // 애니메이션 자연스럽게 종료
 

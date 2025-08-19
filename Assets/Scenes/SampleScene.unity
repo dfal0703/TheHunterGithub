@@ -4155,6 +4155,7 @@ MonoBehaviour:
   itemNameText: {fileID: 203430092}
   animatorManager: {fileID: 1848434975}
   hitSound: {fileID: 8300000, guid: 2fffb559e7d8e1e47b7cb66c7fdb7731, type: 3}
+  healSound: {fileID: 8300000, guid: 5ee365ed8791ccf40b16d5e0c4449693, type: 3}
   hpRect: {fileID: 946787508}
 --- !u!114 &1848434975
 MonoBehaviour:

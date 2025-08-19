@@ -19,7 +19,7 @@ public class PlayerDamaged : MonoBehaviour
 
     public int potionCount = 5;           // 포션 총 개수
     public TextMeshProUGUI potionText;   // UI에 표시할 포션 개수 텍스트
-    private int healAmount = 20;          // 포션 1개당 회복량
+    private int healAmount = 30;          // 포션 1개당 회복량
     public bool isHealing = false;       // 회복 중인지 여부
 
 
@@ -31,6 +31,9 @@ public class PlayerDamaged : MonoBehaviour
 
     public AudioClip hitSound;                // 피격 시 재생될 사운드
     private AudioSource audioSource;         // 오디오 소스
+
+    public AudioClip healSound;           // 회복 시작 시 재생할 사운드
+    private AudioSource healaudioSource;      // 오디오 소스
 
     public RectTransform hpRect;        // 체력바 RectTransform
     private Vector3 originalPos;        // 원래 위치 저장
@@ -170,6 +173,7 @@ public class PlayerDamaged : MonoBehaviour
         yield return new WaitForSeconds(damageCooldown);
         canBeDamaged = true;
     }
+    // UsePotion 함수
     void UsePotion()
     {
         if (potionCount > 0 && hp < maxHp && !isHealing)
@@ -179,13 +183,21 @@ public class PlayerDamaged : MonoBehaviour
 
             Debug.Log($"포션 사용 시작! 남은 포션: {potionCount}");
 
-            // 포션 사용 중 강제 걷기 애니메이션 적용 시,
+            if (healSound != null && audioSource != null)
+            {
+                audioSource.clip = healSound;
+                audioSource.loop = true;  // 회복 동안 반복 재생
+                audioSource.Play();
+            }
+
+            // 체력바 색 연두색으로 변경
+            if (hpFillImage != null)
+                hpFillImage.color = Color.green;
+
+            // 포션 사용 중 강제 걷기 애니메이션 적용
             if (animatorManager != null && playerLocomotion != null)
             {
-                // walkingspeed 값 출력해보거나 애니메이션 파라미터로 사용할 수 있음
                 Debug.Log($"walkingspeed: {playerLocomotion.walkingspeed}");
-
-                // 강제 걷기 애니메이션 활성화
                 animatorManager.UpdateAnimatorValues(0f, 1f, false, true);
             }
 
@@ -193,6 +205,7 @@ public class PlayerDamaged : MonoBehaviour
         }
     }
 
+    // HealOverTime 코루틴
     IEnumerator HealOverTime(int amount, float duration)
     {
         isHealing = true;
@@ -211,12 +224,22 @@ public class PlayerDamaged : MonoBehaviour
             if (hpBar != null)
                 hpBar.value = hp;
 
-            Debug.Log($"HP 회복 중... 현재 HP: {hp}");
-
             yield return new WaitForSeconds(timePerHeal);
         }
 
         isHealing = false;
+
+        // 체력바 색 원래 색으로 복귀
+        if (hpFillImage != null)
+            hpFillImage.color = originalFillColor;
+
+        // 회복 사운드 종료
+        if (audioSource != null && audioSource.clip == healSound)
+        {
+            audioSource.Stop();
+            audioSource.loop = false;
+            audioSource.clip = null;
+        }
     }
 
     void UpdatePotionUI()

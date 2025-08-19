@@ -11,6 +11,10 @@ public class BossTailAttack : MonoBehaviour
 
     public System.Action onTailAttackEnd; // 꼬리 공격 종료 시 호출될 델리게이트
 
+    // ------------------ 사운드 관련 ------------------
+    public AudioClip whipSound;            // 꼬리 휘두르는 소리
+    private AudioSource audioSource;       // 오디오 소스
+
     void Start()
     {
         animator = GetComponent<Animator>();
@@ -18,6 +22,10 @@ public class BossTailAttack : MonoBehaviour
         // 시작 시 콜라이더 비활성화
         if (tailCollider != null)
             tailCollider.enabled = false;
+        // 오디오 소스 초기화
+        audioSource = GetComponent<AudioSource>();
+        if (audioSource == null)
+            audioSource = gameObject.AddComponent<AudioSource>();
     }
 
     // 외부에서 꼬리 공격을 요청할 때 호출
@@ -28,6 +36,11 @@ public class BossTailAttack : MonoBehaviour
         isAttacking = true;
         hasHit = false;
         animator.SetTrigger("TailAttack");
+        // ------------------ 공격 시작 시 휘두르는 소리 재생 (OneShot) ------------------
+        if (whipSound != null && audioSource != null)
+        {
+            audioSource.PlayOneShot(whipSound);
+        }
         //Debug.Log("꼬리 공격 시작");
     }
 
@@ -36,6 +49,7 @@ public class BossTailAttack : MonoBehaviour
     {
         if (tailCollider != null)
             tailCollider.enabled = true;
+       
     }
 
     // 애니메이션 이벤트에서 호출됨 (공격 종료 시점)
