@@ -90,7 +90,7 @@ public class TitleScreenSetup : MonoBehaviour
         // 서브 패널 내용
         CreateText("SoundTitle", soundPanel.transform, "Sound Settings", 48, titleColor, new Vector2(0, 150), new Vector2(400, 80));
         Slider volumeSlider = CreateSlider("VolumeSlider", soundPanel.transform, new Vector2(0, 50));
-        CreateText("VolumeLabel", soundPanel.transform, "Master Volume", 24, titleColor, new Vector2(0, 90), new Vector2(300, 40));
+        CreateText("VolumeLabel", soundPanel.transform, "Master Volume", 24, titleColorBlack, new Vector2(0, 90), new Vector2(300, 40));
         Button soundBackButton = CreateButton("SoundBackButton", soundPanel.transform, "BACK", new Vector2(0, -100), buttonColor);
 
         CreateText("KeyboardTitle", keyboardPanel.transform, "Keyboard Controls", 48, titleColor, new Vector2(0, 150), new Vector2(400, 80));
@@ -116,9 +116,9 @@ public class TitleScreenSetup : MonoBehaviour
 
         CreateText("SensitivityTitle", sensitivityPanel.transform, "Camera Sensitivity", 48, titleColor, new Vector2(0, 150), new Vector2(400, 80));
         Slider lookSlider = CreateSlider("LookSlider", sensitivityPanel.transform, new Vector2(0, 50));
-        CreateText("LookLabel", sensitivityPanel.transform, "Look Speed", 24, titleColor, new Vector2(0, 90), new Vector2(300, 40));
+        CreateText("LookLabel", sensitivityPanel.transform, "Look Speed", 24, titleColorBlack, new Vector2(0, 90), new Vector2(300, 40));
         Slider pivotSlider = CreateSlider("PivotSlider", sensitivityPanel.transform, new Vector2(0, -50));
-        CreateText("PivotLabel", sensitivityPanel.transform, "Pivot Speed", 24, titleColor, new Vector2(0, -20), new Vector2(300, 40));
+        CreateText("PivotLabel", sensitivityPanel.transform, "Pivot Speed", 24, titleColorBlack, new Vector2(0, -20), new Vector2(300, 40));
         Button sensitivityBackButton = CreateButton("SensitivityBackButton", sensitivityPanel.transform, "BACK", new Vector2(0, -130), buttonColor);
 
         // 기존값 불러오기

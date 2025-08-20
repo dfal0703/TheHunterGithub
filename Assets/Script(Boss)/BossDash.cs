@@ -143,7 +143,7 @@ public class BossDash : MonoBehaviour
 
                 if (pd != null)
                 {
-                    pd.TakeDamage(15);
+                    pd.TakeDamage(20);
                     //Debug.Log("대시 공격 적중. 플레이어에게 15 데미지");
                     hasHit = true; // 중복 충돌 방지
                 }
