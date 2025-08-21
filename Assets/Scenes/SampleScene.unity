@@ -241,7 +241,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bf8f944dcd05d624e98ce55f24e619d7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  maxHealth: 1200
+  maxHealth: 1500
 --- !u!114 &73797501
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3529,7 +3529,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   Timer_niddle: {fileID: 1162660523}
-  totalTime: 600
+  totalTime: 480
   currentTime: 0
   timeOver: 0
 --- !u!4 &1365803056
