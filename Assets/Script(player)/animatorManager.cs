@@ -207,16 +207,24 @@ public class AnimatorManager : MonoBehaviour
     // 공격 중 Root Motion 이동 처리 (애니메이터가 이동량을 직접 제어)
     void OnAnimatorMove()
     {
-        if (!IsAttacking)
-            return;
-
-        if (animator.IsInTransition(0))
+        // 공격 중이거나 구르기 중일 때만 Root Motion 이동 적용
+        if (!IsAttacking && (playerLocomotion == null || !playerLocomotion.isRolling))
             return;
 
         Vector3 deltaPosition = animator.deltaPosition;
-        deltaPosition.y = 0; // 수직 이동 무시
-        transform.position += deltaPosition; // 이동 적용
+        deltaPosition.y = 0;
+
+        Rigidbody rb = GetComponent<Rigidbody>();
+        if (rb != null)
+        {
+            rb.MovePosition(rb.position + deltaPosition);
+        }
+        else
+        {
+            transform.position += deltaPosition;
+        }
     }
+
 
     public bool IsInCooldown()
     {

@@ -19,7 +19,7 @@ public class GameBGM : MonoBehaviour
 
     public void PlayGameBgm()
     {
-        PlayBgmClip(gameBGM, 0.13f);
+        PlayBgmClip(gameBGM, 0.17f);
     }
 
     public void PlayTitleBgm()

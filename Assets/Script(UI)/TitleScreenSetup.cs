@@ -102,7 +102,7 @@ public class TitleScreenSetup : MonoBehaviour
 
         CreateText("Guide", descriptionPanel.transform, "Guide", 48, titleColor, new Vector2(0, 150), new Vector2(400, 80));
         CreateMultilineText("DescriptionText", descriptionPanel.transform,
-            "The Hunter는 10분에 제한시간 내에 몬스터를 사냥해야 하는 헌팅 게임입니다.\n" +
+            "The Hunter는 8분에 제한시간 내에 몬스터를 사냥해야 하는 헌팅 게임입니다.\n" +
             "먼저, 키보드 옵션을 읽어보세요.\n\n" +
             "이 게임의 핵심은 몬스터의 패턴 파악과 치고 빠지는 전투입니다.\n" +
             "좌클릭 혹은 좌클릭 이후 우클릭으로 콤보공격을 통해 몬스터에게 데미지를 입히고,\n" +
