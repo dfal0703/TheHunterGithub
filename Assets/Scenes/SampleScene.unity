@@ -2132,7 +2132,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a0440c2b3cb01c148a1e2faa17ceff3b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  holdDuration: 2
+  holdDuration: 1
 --- !u!4 &700300019
 Transform:
   m_ObjectHideFlags: 0

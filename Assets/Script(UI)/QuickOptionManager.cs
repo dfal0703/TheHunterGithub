@@ -1,10 +1,10 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-public class OptionManager : MonoBehaviour
+public class QuickOptionManager : MonoBehaviour
 {
     [Header("키 누름 지속 시간 설정")]
-    public float holdDuration = 2f; // 2초
+    public float holdDuration = 1f; // 2초
 
     private float escHoldTime = 0f;
     private float tildeHoldTime = 0f;
