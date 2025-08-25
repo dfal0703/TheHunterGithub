@@ -70,6 +70,9 @@ public class TitleScreenManager : MonoBehaviour
     void Start()
     {
         Time.timeScale = 0f;
+        // --- 타이틀 화면에서는 마우스 커서 보이게 ---
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
 
         // 마스터 볼륨 불러오기
         float savedVolume = PlayerPrefs.GetFloat("MasterVolume", 1f);
@@ -232,7 +235,9 @@ public class TitleScreenManager : MonoBehaviour
         Time.timeScale = 1f;
         HideTitle();
         inputManager?.ClearAllInputs();
-
+        // --- 여기서 커서 잠금 ---
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
         // 게임 BGM 재생
         gameBGMPlayer?.PlayGameBgm();
     }

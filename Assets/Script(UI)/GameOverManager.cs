@@ -22,6 +22,9 @@ public class GameOverManager : MonoBehaviour
         // 1. 게임 정지
         Time.timeScale = 0f;
 
+        // --- 게임오버 시 마우스 커서 보이게 ---
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
         // 2. 기존 BGM 중지 및 게임오버 BGM 재생
         GameBGM gameBGMObj = FindObjectOfType<GameBGM>();
         if (gameBGMObj != null)
@@ -120,7 +123,11 @@ public class GameOverManager : MonoBehaviour
             if (timerUI.timeOver)
                 timerText.text = "TIME OVER!";
             else
-                timerText.text = $"currentTime = {timerUI.currentTime:F2} sec";
+            {
+                int minutes = Mathf.FloorToInt(timerUI.currentTime / 60f);
+                int seconds = Mathf.FloorToInt(timerUI.currentTime % 60f);
+                timerText.text = string.Format("{0:00}:{1:00}", minutes, seconds); // 02:30 형식
+            }
         }
 
     }

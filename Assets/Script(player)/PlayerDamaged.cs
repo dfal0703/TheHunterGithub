@@ -17,7 +17,7 @@ public class PlayerDamaged : MonoBehaviour
     public Image hpFillImage;              // 슬라이더 Fill 이미지 연결 (인스펙터에서 drag)
     private Color originalFillColor;       // 원래 색 저장
 
-    public int potionCount = 5;           // 포션 총 개수
+    public int potionCount = 3;           // 포션 총 개수
     public TextMeshProUGUI potionText;   // UI에 표시할 포션 개수 텍스트
     private int healAmount = 30;          // 포션 1개당 회복량
     public bool isHealing = false;       // 회복 중인지 여부

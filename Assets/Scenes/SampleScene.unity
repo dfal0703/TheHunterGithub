@@ -241,7 +241,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bf8f944dcd05d624e98ce55f24e619d7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  maxHealth: 1500
+  maxHealth: 1000
 --- !u!114 &73797501
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3529,7 +3529,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   Timer_niddle: {fileID: 1162660523}
-  totalTime: 480
+  totalTime: 300
   currentTime: 0
   timeOver: 0
 --- !u!4 &1365803056
@@ -4151,7 +4151,7 @@ MonoBehaviour:
   canBeDamaged: 1
   hpBar: {fileID: 946787509}
   hpFillImage: {fileID: 498477957}
-  potionCount: 5
+  potionCount: 3
   potionText: {fileID: 1262499291}
   isHealing: 0
   currentItemName: Potion
@@ -7397,6 +7397,10 @@ PrefabInstance:
     - target: {fileID: 1358399572329261101, guid: ec7c1aec39fa58a409bb3d94548a1570, type: 3}
       propertyPath: m_Name
       value: ChargeEffect_Red
+      objectReference: {fileID: 0}
+    - target: {fileID: 1358399572329261101, guid: ec7c1aec39fa58a409bb3d94548a1570, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

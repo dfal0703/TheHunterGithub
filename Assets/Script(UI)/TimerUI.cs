@@ -3,7 +3,7 @@ using UnityEngine;
 public class TimerUI : MonoBehaviour
 {
     public RectTransform Timer_niddle; // 초침 이미지
-    public float totalTime = 600f;     // 50분 = 3000초
+    public float totalTime = 300f;     //
     public float currentTime = 0f;
     public bool timeOver = false;
 

@@ -22,6 +22,10 @@ public class GameClearManager : MonoBehaviour
         // 1. 게임 정지
         Time.timeScale = 0f;
 
+        // --- 게임 클리어 시 마우스 커서 보이게 ---
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+
         // 2. 기존 BGM 중지 및 게임클리어 BGM 재생
         GameBGM gameBGMObj = FindObjectOfType<GameBGM>();
         if (gameBGMObj != null)
@@ -117,8 +121,11 @@ public class GameClearManager : MonoBehaviour
             timerText.alignment = TextAnchor.MiddleCenter;
             timerText.color = Color.white;
 
-            // 게임 클리어 시에는 시간 표시
-            timerText.text = $"Time = {timerUI.currentTime:F2} sec";
+        
+            int minutes = Mathf.FloorToInt(timerUI.currentTime / 60f);
+            int seconds = Mathf.FloorToInt(timerUI.currentTime % 60f);
+            timerText.text = string.Format("{0:00}:{1:00}", minutes, seconds); // 00:00형식 시간표시
+
         }
     }
 }

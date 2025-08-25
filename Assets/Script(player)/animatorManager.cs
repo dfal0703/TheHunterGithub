@@ -40,11 +40,15 @@ public class AnimatorManager : MonoBehaviour
         horizontal = Animator.StringToHash("Horizontal");
         vertical = Animator.StringToHash("Vertical");
 
-        upperBodyLayerIndex = animator.GetLayerIndex("UpperBodyLayer"); // 레이어 인덱스 저장
+        upperBodyLayerIndex = animator.GetLayerIndex("UpperBodyLayer");
 
         playerStamina = GetComponent<PlayerStamina>();
         playerDamaged = GetComponent<PlayerDamaged>();
-        // AudioSource 자동 연결 (없으면 경고)
+        playerLocomotion = GetComponent<PlayerLocomotion>();
+
+        // WeaponHitbox 초기화 추가
+        weaponHitbox = GetComponentInChildren<WeaponHitbox>();
+
         if (audioSource == null)
         {
             audioSource = GetComponent<AudioSource>();
@@ -54,6 +58,7 @@ public class AnimatorManager : MonoBehaviour
             }
         }
     }
+
 
     private void Update()
     {
@@ -239,26 +244,35 @@ public class AnimatorManager : MonoBehaviour
 
         animator.SetTrigger("Hit");
     }
-
-    // 공격 상태 초기화
     public void ResetAttackState()
     {
-
+        // 공격 관련 상태만 정리
         EndAttack();
-        OnAttackAnimationEnd();
-        comboingEnd();
+
+
         IsAttacking = false;
         isInCooldown = false;
-        isComboing = false;
-        IsDamaged = true;
+
+
+        // 트리거 리셋
         animator.ResetTrigger("AttackTrigger");
         animator.ResetTrigger("ComboTrigger");
         animator.SetBool("IsAttacking", false);
-        animator.SetLayerWeight(0, 0f);
-        animator.SetLayerWeight(1, 0f);
+        if (weaponHitbox != null)//이펙트
+        {
+            weaponHitbox.StopChargeEffect();
+        }
+        // 무기 콜라이더 및 차지 이펙트 비활성화
+        if (weaponHitbox != null)
+        {
+            weaponHitbox.DisableHitbox();
+        }
+
+        // Base Layer는 건드리지 말고 UpperBody만 제어
+        if (upperBodyLayerIndex != -1)
+            animator.SetLayerWeight(upperBodyLayerIndex, 1f);
+
         animator.speed = 1f; // 애니메이터 정상 속도 복구
-
-
     }
 
     // 피격 시작 시 처리

@@ -102,15 +102,15 @@ public class TitleScreenSetup : MonoBehaviour
 
         CreateText("Guide", descriptionPanel.transform, "Guide", 48, titleColor, new Vector2(0, 150), new Vector2(400, 80));
         CreateMultilineText("DescriptionText", descriptionPanel.transform,
-            "The Hunter는 8분에 제한시간 내에 몬스터를 사냥해야 하는 헌팅 게임입니다.\n" +
+            "The Hunter는 5분의 제한시간 내에 몬스터를 사냥해야 하는 헌팅 게임입니다.\n" +
             "먼저, 키보드 옵션을 읽어보세요.\n\n" +
             "이 게임의 핵심은 몬스터의 패턴 파악과 치고 빠지는 전투입니다.\n" +
             "좌클릭 혹은 좌클릭 이후 우클릭으로 콤보공격을 통해 몬스터에게 데미지를 입히고,\n" +
             "뒤로 물러나거나 구르기의 무적 시간을 이용해 회피하는 등 몬스터의 공격을 피하세요.\n\n" +
             "노란색의 스테미나바는 구르기와 달리기를 통해 소진되며, 자동으로 회복됩니다. 모두 소진시 탈진됩니다.\n" +
             "초록색의 체력바는 몬스터에게 피격시 소진됩니다. 모두 소진시 게임오버이며, 포션을 사용해 회복하세요.\n" +
-            "왼쪽위의 시계는 8분의 제한시간입니다. 제한시간이 지나면 게임오버입니다.\n" +
-            "몬스터의 체력은 1500입니다. 이를 모두 소진시키면 클리어입니다.\n",
+            "왼쪽위의 시계는 5분의 제한시간입니다. 제한시간이 지나면 게임오버입니다.\n" +
+            "몬스터의 체력은 1000입니다. 이를 모두 소진시키면 클리어입니다.\n",
             24, titleColorBlack, new Vector2(-200, 0), new Vector2(500, 200));
         Button descriptionBackButton = CreateButton("DescriptionBackButton", descriptionPanel.transform, "BACK", new Vector2(0, -400), buttonColor);
 
