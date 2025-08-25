@@ -77,8 +77,8 @@ public class BossTailAttack : MonoBehaviour
 
             if (pd != null)
             {
-                pd.TakeDamage(12);
-                Debug.Log("꼬리 공격 적중. 플레이어에게 12 데미지");
+                pd.TakeDamage(15);
+                Debug.Log("꼬리 공격 적중. 플레이어에게 15 데미지");
                 hasHit = true; // 한 번만 공격
             }
         }

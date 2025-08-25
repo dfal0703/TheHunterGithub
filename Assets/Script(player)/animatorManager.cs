@@ -268,9 +268,7 @@ public class AnimatorManager : MonoBehaviour
             weaponHitbox.DisableHitbox();
         }
 
-        // Base Layer는 건드리지 말고 UpperBody만 제어
-        if (upperBodyLayerIndex != -1)
-            animator.SetLayerWeight(upperBodyLayerIndex, 1f);
+       
 
         animator.speed = 1f; // 애니메이터 정상 속도 복구
     }
