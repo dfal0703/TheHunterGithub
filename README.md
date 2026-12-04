@@ -4,6 +4,7 @@
 
 - 시연 영상: https://youtu.be/b0AjpTIuGJo
 - 기획서: [29thP 송성현 여름합숙 기획서.pdf](https://github.com/user-attachments/files/20990944/29thP.pdf)
+- 호서게임전시관 : https://hoseogamegal.netlify.app/artwork/65
 
 > **완성본은 [`recent-main-25.08.19`](../../tree/recent-main-25.08.19) 브랜치에 있습니다** (마지막 커밋 2025-08-25).
 > `main` 은 2025년 7월 초의 초기 상태라 아래의 보스전과 UI 가 들어 있지 않습니다.
